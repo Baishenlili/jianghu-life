@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>江湖一生 · 山水无框 | 大宋群侠版</title><meta name="theme-color" content="#121a20">
+<link rel="icon" href="art/bird.png"><link rel="preload" as="image" href="art/p1057.webp"><link rel="preload" as="image" href="art/peak.webp"><link rel="preload" as="image" href="art/title.webp"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="main.css"></head>
+<body>
+<audio loop preload="auto" src="sound/theme.mp3" id="music"></audio>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="5.5" cy="18" rx="3.5" ry="2.5" transform="rotate(-19 5.5 18)"/><ellipse cx="16.5" cy="16" rx="3.5" ry="2.5" transform="rotate(-19 16.5 16)"/></symbol>
+<symbol id="enlarge" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M9 12h6m-3-3v6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M2 6h20M6 12h16M2 18h20"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="arrow" viewBox="0 0 58 24"><path d="M1 12h56M37 12l4-3 16 3-16 3zM1 9l6 3-6 3m5-6 6 3-6 3"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m3 10 9 6 9-6M7 6l5 3 5-3"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="m12 1 5 5-5 5-5-5zM1 12l5-5 5 5-5 5zm12 0 5-5 5 5-5 5zm-1 1 5 5-5 5-5-5z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M4 5q2-3 8 0 6-3 8 0v15q-2-3-8 0-6-3-8 0zm8 0v15m-5-10h2m-2 4h2m6-4h2m-2 4h2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 2c-10 0-10 11 0 20C22 13 22 2 12 2Z"/><circle cx="12" cy="9" r="2.7"/></symbol>
+</defs></svg>
+<div id="experience"><div id="paint" aria-hidden="true"></div><div id="shade"></div><canvas id="air"></canvas>
+<main tabindex="-1"></main>
+<header><button class="brand" data-go="home" aria-label="金庸群侠传，回到卷首"><img src="art/bird.webp" alt=""><span>金庸群侠传</span></button><nav aria-label="分卷导航" id="nav"></nav>
+<div class="tools"><button id="listen" data-go="audio" aria-label="开启声音" title="开启声音" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button><button data-go="full" id="expand" aria-label="全屏" title="全屏"><svg><use href="#full"/></svg></button><button data-go="directory" aria-label="目录" title="目录"><svg><use href="#bars"/></svg></button></div></header>
+<div id="curtain" aria-hidden="true"></div><div class="texture"></div></div>
+<dialog id="directory" aria-label="分卷目录"><div class="wrap"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><div id="chapters"></div>
+<div id="soundtrack" hidden><!-- Lucian UX/UI Prompt #007 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#007 -->
+<!--
+Element: Play–pause morph
+ID: 007 · Category: Buttons · Tags: button, play, pause, morph, audio, progress
+What it does: The play triangle splits into two pieces and becomes the pause bars. While playing, the outer ring and the waveform fill up together, and you can press the waveform to jump to any point.
+How to use it: Press the center button to play, then press or drag the waveform to seek
+Footprint: fixed size, square
+Needs: tokens.css (the --ux-* theme tokens and the .ux base). Map the tokens to the project's theme variables.
+Live demo: https://lucianlabs.dev/uxui-prompt/#007
+-->
+<style>
+.u007{--grad1:#deb073;--grad2:#99291b;position:relative;width:320px;height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.u007-info{text-align:center}
+.u007-info b{display:block;font-size:19px;font-weight:740;letter-spacing:-.03em}
+.u007-info span{display:block;margin-top:4px;font-size:13.5px;color:var(--ux-ink-3)}
+.u007-disc{position:relative;width:160px;height:160px;margin:18px 0 16px;display:grid;place-items:center}
+.u007-ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.u007-ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.u007-ring .u007-track{stroke:var(--ux-line-2)}
+.u007-ring .u007-arc{stroke:url(#u007-g);stroke-dasharray:452.4;stroke-dashoffset:calc(452.4 * (1 - var(--p,0)))}
+.u007-btn{position:relative;width:112px;height:112px;border:0;padding:0;border-radius:50%;color:#fff;background:linear-gradient(145deg,var(--grad1),var(--grad2));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -10px 18px -10px rgba(40,10,80,.45),0 24px 44px -20px color-mix(in srgb,var(--grad1) 80%,transparent);
+  transition:transform .5s var(--ux-spring),box-shadow .5s var(--ux-ease)}
+.u007-btn:hover{transform:scale(1.04)}
+.u007-btn:active{transform:scale(.92)}
+.u007-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:6px}
+.u007-btn svg{width:46px;height:46px;display:block;margin:auto}
+.u007-btn polygon{fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.u007-pulse{position:absolute;inset:6px;border-radius:50%;background:linear-gradient(145deg,var(--grad1),var(--grad2));opacity:0;z-index:-1}
+.u007.is-play .u007-pulse{animation:u007-pulse 2.4s var(--ux-ease) infinite}
+@keyframes u007-pulse{0%{opacity:.45;transform:scale(.9)}100%{opacity:0;transform:scale(1.5)}}
+.u007-wave{display:flex;align-items:center;gap:3px;height:40px;width:270px;cursor:pointer;touch-action:none;border-radius:8px}
+.u007-wave:focus-visible{outline:2px solid var(--ux-accent);outline-offset:4px}
+.u007-wave i{flex:1;height:calc(var(--h) * 1%);min-height:4px;border-radius:3px;background:var(--ux-line-2);transform-origin:50% 50%;transition:background-color .25s var(--ux-ease)}
+.u007-wave i.on{background:linear-gradient(180deg,var(--grad1),var(--grad2))}
+.u007.is-play .u007-wave i.on:nth-last-child(-n+40){animation:u007-eq .9s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -1s)}
+@keyframes u007-eq{from{transform:scaleY(.82)}to{transform:scaleY(1.06)}}
+.u007-time{display:flex;justify-content:space-between;width:270px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ux-ink-3);font-variant-numeric:tabular-nums}
+.u007-time b{color:var(--ux-ink-2);font-weight:650}
+</style>
+<div class="ux u007">
+  <div class="u007-info"><b>山水无框</b><span>江湖一生　·　原声</span></div>
+  <div class="u007-disc">
+    <svg class="u007-ring" viewBox="0 0 160 160" aria-hidden="true">
+      <defs><linearGradient id="u007-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#deb073"/><stop offset="1" stop-color="#99291b"/></linearGradient></defs>
+      <circle class="u007-track" cx="80" cy="80" r="72"/><circle class="u007-arc" cx="80" cy="80" r="72"/>
+    </svg>
+    <span class="u007-pulse" aria-hidden="true"></span>
+    <button class="u007-btn" type="button" aria-label="播放" aria-pressed="false">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><polygon class="u007-l"/><polygon class="u007-r"/></svg>
+    </button>
+  </div>
+  <div class="u007-wave" role="slider" tabindex="0" aria-label="播放位置" aria-valuemin="0" aria-valuemax="76" aria-valuenow="72" aria-valuetext="1 min 12 s"></div>
+  <div class="u007-time"><b class="u007-now">0:00</b><span>1:16</span></div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var btn = root.querySelector('.u007-btn');
+  var L = root.querySelector('.u007-l'), R = root.querySelector('.u007-r');
+  var wave = root.querySelector('.u007-wave');
+  var nowEl = root.querySelector('.u007-now');
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var gid = 'u007-g-' + Math.random().toString(36).slice(2, 7);
+  root.querySelector('linearGradient').id = gid;
+  root.querySelector('.u007-arc').style.stroke = 'url(#' + gid + ')';
+
+  var PLAY = [[[13, 8], [22.5, 13.6], [22.5, 26.4], [13, 32]], [[22.5, 13.6], [32, 20], [32, 20], [22.5, 26.4]]];
+  var PAUSE = [[[11, 9], [17, 9], [17, 31], [11, 31]], [[23, 9], [29, 9], [29, 31], [23, 31]]];
+  var shape = 0, raf = 0;
+  function draw(t) {
+    [L, R].forEach(function (poly, k) {
+      poly.setAttribute('points', PLAY[k].map(function (p, j) {
+        var q = PAUSE[k][j];
+        return (p[0] + (q[0] - p[0]) * t).toFixed(2) + ',' + (p[1] + (q[1] - p[1]) * t).toFixed(2);
+      }).join(' '));
+    });
+  }
+  function morph(to) {
+    cancelAnimationFrame(raf);
+    var from = shape, t0 = performance.now(), D = rm ? 1 : 420;
+    (function f(now) {
+      var x = Math.min(1, (now - t0) / D);
+      var e = 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+      shape = from + (to - from) * e;
+      draw(shape);
+      if (x < 1) raf = requestAnimationFrame(f);
+    })(t0);
+  }
+  draw(0);
+
+  var N = 44, bars = [];
+  for (var i = 0; i < N; i++) {
+    var b = document.createElement('i');
+    var h = 30 + Math.abs(Math.sin(i * 0.9) * 46 + Math.sin(i * 0.37) * 24);
+    b.style.setProperty('--h', Math.min(100, h).toFixed(0));
+    b.style.setProperty('--d', (i % 7) / 7);
+    wave.appendChild(b);
+    bars.push(b);
+  }
+  var TOTAL = 76.8, pos = 0, playing = false, last = 0, loop = 0;
+  function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function render() {
+    var p = pos / TOTAL;
+    root.style.setProperty('--p', p.toFixed(4));
+    var on = Math.round(p * N);
+    bars.forEach(function (b, k) { b.classList.toggle('on', k < on); });
+    nowEl.textContent = fmt(pos);
+    wave.setAttribute('aria-valuenow', String(Math.floor(pos)));
+    wave.setAttribute('aria-valuetext', Math.floor(pos / 60) + ' min ' + Math.floor(pos % 60) + ' s');
+  }
+  var track = document.getElementById('music'); function tick(now) {
+    if (!root.isConnected || !playing) return;
+    pos = track.currentTime;
+    last = now;
+    if (pos >= TOTAL) { pos = 0; }
+    render();
+    loop = requestAnimationFrame(tick);
+  }
+  function setPlay(v) {
+    playing = v;
+    root.classList.toggle('is-play', v);
+    btn.setAttribute('aria-pressed', String(v));
+    btn.setAttribute('aria-label', v ? '暂停' : '播放');
+    morph(v ? 1 : 0);
+    cancelAnimationFrame(loop);
+    if (v) { last = 0; loop = requestAnimationFrame(tick); }
+  }
+  btn.addEventListener('click', function () { window.toggleAudio(); });
+
+  track.addEventListener('play',()=>setPlay(true));track.addEventListener('pause',()=>setPlay(false));track.addEventListener('seeked',()=>{pos=track.currentTime;render()});function seek(x) {
+    var r = wave.getBoundingClientRect();
+    pos = Math.max(0, Math.min(1, (x - r.left) / r.width)) * TOTAL; track.currentTime = pos;
+    render();
+  }
+  wave.addEventListener('pointerdown', function (e) { wave.setPointerCapture(e.pointerId); seek(e.clientX); });
+  wave.addEventListener('pointermove', function (e) { if (wave.hasPointerCapture(e.pointerId)) seek(e.clientX); });
+  wave.addEventListener('keydown', function (e) {
+    var d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+    if (e.key === 'Home') d = -TOTAL; if (e.key === 'End') d = TOTAL;
+    if (d) { e.preventDefault(); pos = Math.max(0, Math.min(TOTAL - 1, pos + d)); track.currentTime = pos; render(); }
+  });
+  render();
+})();
+</script>
+<label>音量 <input type="range" id="vol" aria-label="音量" min="0" max="100" value="60"></label><button class="under" data-go="directory">回到目录</button></div></div></dialog>
+<dialog class="all" id="collection" aria-label="全部立绘"><div class="lib"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><div class="libraryHeading"><h2>群侠图录</h2><span id="total" aria-live="polite"></span><select id="book" aria-label="按原著筛选"></select><label><svg><use href="#search"/></svg><input type="search" placeholder="寻人名、门派或故里" aria-label="搜索人物" id="query"></label></div><div id="results"></div></div></dialog>
+<dialog class="all" id="viewer" aria-label="原画鉴赏"><div class="original"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><figure><img id="print" draggable="false" alt=""><figcaption></figcaption></figure><button class="round left" data-go="vprev" aria-label="上一位"><svg><use href="#prev"/></svg></button><button class="round right" data-go="vnext" aria-label="下一位"><svg><use href="#next"/></svg></button></div></dialog>
+<dialog class="all" id="film" aria-label="江湖一生 · 群侠映卷"><div id="theatre"><div id="cinema"></div><div id="captions"></div><div id="letterbox"></div><button data-go="close" aria-label="关闭短片" class="dismiss"><svg><use href="#close"/></svg></button><div class="controls"><button data-go="pause" aria-label="暂停短片" id="pauseBtn"></button><span id="elapsed"></span><input type="range" min="0" max="42" step=".05" value="0" aria-label="短片进度" id="seek"><span>00:42</span><button data-go="audio" aria-label="切换声音" id="reelAudio"></button></div></div></dialog>
+<script src="roster.js"></script><script src="meridian.js"></script><script src="content.js"></script><script src="scenes.js"></script><script src="app.js"></script>
+</body></html>
