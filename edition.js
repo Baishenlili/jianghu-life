@@ -96,6 +96,13 @@
     d.className = 'all folio ' + cls;
     d.setAttribute('aria-label', label);
     d.innerHTML = `<img class="jScape" alt="" src="${back}"><div class="jTop">${small('back', svg('prev') + '返回')}<span>江湖一生　/　${label}</span>${small('shield', safeMode(), 'jToggle')}</div><div class="jPaper"></div>`;
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.isComposing && e.target.matches('input[type=search]')) {
+        e.preventDefault();
+        e.stopPropagation();
+        d.close();
+      }
+    });
     d.onclick = (e) => {
       const b = e.target.closest('[data-leaf]');
       if (!b || !d.contains(b)) return;
@@ -155,7 +162,7 @@
       out = d.querySelector('.jIndex');
     let shown = {};
     function draw() {
-      const key = q.value.trim();
+      const key = q.value.trim().replace(/^(?:evt[- ]?)?(\d{4})$/i, 'EVT-$1');
       if (!key) {
         out.innerHTML =
           section(
@@ -224,7 +231,7 @@
       draw();
     };
     q.onkeydown = (e) => {
-      if (e.key === 'Enter') out.querySelector('.jRow')?.click();
+      if (e.key === 'Enter' && !e.isComposing) out.querySelector('.jRow')?.click();
     };
     d.refresh = draw;
     draw();
@@ -259,7 +266,7 @@
       ROSTER.map((x) => x.name),
       '群侠',
       name(person),
-    )}</select></div><div class="jTime">${small('reset', '全部年代')}<input type="range" min="0" max="330" value="${year ?? 0}" aria-label="江湖历年份"><output></output></div><div class="jStoryRows"></div><div class="jTurn">${small('prev', svg('prev') + '上一页')}<span></span>${small('next', '下一页' + svg('next'))}</div>`;
+    )}</select></div><div class="jTime">${small('reset', '重置筛选')}<input type="range" min="0" max="330" value="${year ?? 0}" aria-label="江湖历年份"><output></output></div><div class="jStoryRows"></div><div class="jTurn">${small('prev', svg('prev') + '上一页')}<span></span>${small('next', '下一页' + svg('next'))}</div>`;
     const [works, vol, leaf, who] = d.querySelectorAll('select'),
       slider = dom('[type=range]'),
       field = dom('[type=search]');
@@ -279,8 +286,12 @@
       cursor = Math.max(0, Math.min(cursor, cnt - 1));
       dom('output').textContent = year == null ? '0 — 330 年' : year + ' 年';
       dom('.jTurn span').textContent = list.length + ' 则　' + (cursor + 1) + ' / ' + cnt;
-      dom('[data-leaf=next]').disabled = cursor === cnt - 1;
-      dom('[data-leaf=prev]').disabled = !cursor;
+      const turnPage = leaf.value && !star && !works.value && !field.value && !who.value && year == null;
+      dom('[data-leaf=next]').disabled = turnPage
+        ? leaf.selectedIndex === leaf.options.length - 1
+        : cursor === cnt - 1;
+      dom('[data-leaf=prev]').disabled = turnPage ? leaf.selectedIndex === 1 : !cursor;
+      if (turnPage) dom('.jTurn span').textContent = list.length + ' 则　' + leaf.value;
       const el = dom('.jStoryRows');
       el.classList.toggle('highlights', star);
       el.innerHTML =
@@ -307,11 +318,29 @@
         );
       }
       if (e.target === slider) year = +slider.value;
-      if (e.target === field || e.target === leaf || e.target === works || e.target === vol) year = null;
+      if (e.target === field && /^(?:evt[- ]?)?\d{4}$/i.test(field.value.trim())) {
+        year = null;
+        field.value = field.value.trim().replace(/^(?:evt[- ]?)?(\d{4})$/i, 'EVT-$1');
+        star = false;
+        dom('.jStar').textContent = '名场面 · 44 幅画';
+        for (const t of [works, vol, leaf, who]) t.value = '';
+        leaf.innerHTML = option(pages, '全部卷页');
+      }
       draw();
     };
     d.action = (v, k) => {
-      if (k === 'next' || k === 'prev') cursor += k === 'next' ? 1 : -1;
+      if (
+        (k === 'prev' || k === 'next') &&
+        leaf.value &&
+        !star &&
+        !works.value &&
+        !field.value &&
+        !who.value &&
+        year == null
+      ) {
+        leaf.selectedIndex += k === 'next' ? 1 : -1;
+        cursor = 0;
+      } else if (k === 'next' || k === 'prev') cursor += k === 'next' ? 1 : -1;
       else cursor = 0;
       if (k === 'reset') {
         year = null;
@@ -325,6 +354,7 @@
         year = null;
         field.value = '';
         for (let s of [works, vol, who, leaf]) s.value = '';
+        leaf.innerHTML = option(pages, '全部卷页');
       }
       dom('.jStar').textContent = star ? '查看全部故事' : '名场面 · 44 幅画';
       draw();
@@ -375,7 +405,8 @@
         loc = unique(J.eventPlaces[e.id] || []),
         art = d.querySelector('.jScape');
       art.src = artOf(e);
-      if (e.frame >= 0) ambience(e);
+      if (e.frame >= 0 && art.dataset.last !== e.id) ambience(e);
+      art.dataset.last = e.id;
       if (!reduce.matches)
         art.animate(
           [
@@ -622,7 +653,11 @@
       if (!disc || e.target.closest('button')) return;
       const r = disc.getBoundingClientRect();
       wheel = { x: r.x + r.width / 2, y: r.y + r.height / 2, from: entry };
-      wheel.angle = Math.atan2(e.clientY - wheel.y, e.clientX - wheel.x);
+      wheel.angle =
+        Math.hypot(e.clientY - wheel.y, e.clientX - wheel.x) < 12
+          ? 0
+          : Math.atan2(e.clientY - wheel.y, e.clientX - wheel.x);
+      main.classList.add('turning');
       main.setPointerCapture(e.pointerId);
     });
     main.addEventListener('pointermove', (e) => {
@@ -635,7 +670,10 @@
         sfx('jade');
       }
     });
-    main.addEventListener('lostpointercapture', () => (wheel = null));
+    main.addEventListener('lostpointercapture', () => {
+      wheel = null;
+      main.classList.remove('turning');
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && !$('dialog[open]') && !e.target.matches('input,textarea')) {
         e.preventDefault();

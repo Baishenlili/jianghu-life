@@ -1,4 +1,4 @@
-#mHall {
+:is(#mHall,.martialHall) {
   width: 100%;
   height: 100%;
   height: 100dvh;
@@ -12,12 +12,12 @@
   background: #08121a;
   color-scheme: dark;
 }
-#mHall[open] {
+:is(#mHall,.martialHall)[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   animation: mhShow 0.35s both;
 }
-#mHall .mhTop {
+:is(#mHall,.martialHall) .mhTop {
   display: flex;
   align-items: center;
   gap: clamp(18px, 4vw, 64px);
@@ -26,29 +26,29 @@
   border-bottom: 1px solid var(--mhLine);
   z-index: 1;
 }
-#mHall .mhTop b {
+:is(#mHall,.martialHall) .mhTop b {
   font: 400 1.8em Brush;
   color: var(--gold);
   margin-right: 4vw;
   letter-spacing: 0.14em;
 }
-#mHall .mhTop button {
+:is(#mHall,.martialHall) .mhTop button {
   min-height: clamp(46px, 7vh, 90px);
   letter-spacing: 0.16em;
   position: relative;
 }
-#mHall .mhTop button:last-child {
+:is(#mHall,.martialHall) .mhTop button:last-child {
   margin-left: auto;
   font: 300 32px/1 Arial;
   letter-spacing: 0;
   min-width: 38px;
 }
-#mHall button[aria-current] {
+:is(#mHall,.martialHall) button[aria-current] {
   color: #ffdf9d;
   text-shadow: 0 0 15px #ebad56a1;
 }
-#mHall .mhTop [aria-current]:after,
-#mHall .mhFooter [aria-current]:after {
+:is(#mHall,.martialHall) .mhTop [aria-current]:after,
+:is(#mHall,.martialHall) .mhFooter [aria-current]:after {
   content: '';
   height: 2px;
   position: absolute;
@@ -56,8 +56,8 @@
   background: linear-gradient(90deg, transparent, #ffe1a1, transparent);
   box-shadow: 0 0 11px #cca36355;
 }
-#mHall .mhStage,
-#mHall .mhBrowse {
+:is(#mHall,.martialHall) .mhStage,
+:is(#mHall,.martialHall) .mhBrowse {
   position: relative;
   display: grid;
   min-height: 0;
@@ -65,11 +65,11 @@
   grid-template-rows: minmax(0, 1fr) auto;
   isolation: isolate;
 }
-#mHall .mhStage:has(.mhBrowse) {
+:is(#mHall,.martialHall) .mhStage:has(.mhBrowse) {
   grid-template-rows: 100%;
 }
-#mHall .mhArt,
-#mHall .mhStage:before {
+:is(#mHall,.martialHall) .mhArt,
+:is(#mHall,.martialHall) .mhStage:before {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -81,7 +81,7 @@
     mhShow 0.7s both,
     mhPan 15s ease-out both;
 }
-#mHall .mhStage:before {
+:is(#mHall,.martialHall) .mhStage:before {
   content: '';
   z-index: -1;
   background:
@@ -89,30 +89,30 @@
     linear-gradient(0deg, #06111b 0%, transparent 30%);
   animation: none;
 }
-#mHall .mhStage:has(.mhBrowse):before {
+:is(#mHall,.martialHall) .mhStage:has(.mhBrowse):before {
   background:
     linear-gradient(0deg, #07111bf7 1%, #06101bde 20%, transparent 55%),
     linear-gradient(90deg, #08151d 15%, transparent 60%);
 }
-#mHall :is(.mhPage, .mhResults, .mhDetail, .mhFooter) {
+:is(#mHall,.martialHall) :is(.mhPage, .mhResults, .mhDetail, .mhFooter) {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #bfa27265 transparent;
 }
-#mHall .mhPage,
-#mHall .mhDetail {
+:is(#mHall,.martialHall) .mhPage,
+:is(#mHall,.martialHall) .mhDetail {
   display: flex;
   flex-direction: column;
   min-height: 0;
   padding: 3vh calc(var(--mhGap) * 1.42);
 }
-#mHall .mhCopy {
+:is(#mHall,.martialHall) .mhCopy {
   margin-block: auto;
   width: min(46vw, 35em);
   animation: mhInk 0.58s var(--ease) both;
 }
-#mHall .mhSeal {
+:is(#mHall,.martialHall) .mhSeal {
   color: var(--bright);
   font-size: 0.87em;
   letter-spacing: 0.23em;
@@ -121,7 +121,7 @@
   gap: 1em;
   margin-bottom: 0.6em;
 }
-#mHall .mhSeal:before {
+:is(#mHall,.martialHall) .mhSeal:before {
   content: '';
   border: 1px solid var(--gold);
   width: 0.55em;
@@ -132,20 +132,20 @@
   outline-offset: 3px;
   margin-left: 5px;
 }
-#mHall .mhSeal:after {
+:is(#mHall,.martialHall) .mhSeal:after {
   flex-shrink: 8;
   content: '';
   width: 7em;
   height: 1px;
   background: linear-gradient(90deg, var(--mhLine), transparent);
 }
-#mHall h2 {
+:is(#mHall,.martialHall) h2 {
   font-size: clamp(48px, min(6vw, 10vh), 120px);
   letter-spacing: 0.04em;
   color: #fff3d6;
   text-shadow: 0 2px 20px #000b;
 }
-#mHall p {
+:is(#mHall,.martialHall) p {
   font-size: 1.06em;
   line-height: 1.88;
   letter-spacing: 0.065em;
@@ -155,46 +155,46 @@
     0 1px 4px #000,
     0 0 16px #020c13;
 }
-#mHall p + p,
-#mHall .mhStory p {
+:is(#mHall,.martialHall) p + p,
+:is(#mHall,.martialHall) .mhStory p {
   font-size: 0.93em;
   color: #ecdfc9;
 }
-#mHall .mhTags,
-#mHall .mhActions,
-#mHall .mhPeople,
-#mHall .mhRow {
+:is(#mHall,.martialHall) .mhTags,
+:is(#mHall,.martialHall) .mhActions,
+:is(#mHall,.martialHall) .mhPeople,
+:is(#mHall,.martialHall) .mhRow {
   display: flex;
   gap: 0.55em;
   flex-wrap: wrap;
   align-items: center;
 }
-#mHall .mhTags {
+:is(#mHall,.martialHall) .mhTags {
   margin: 1em 0;
   border-bottom: 1px solid var(--mhLine);
   gap: 1.5em;
 }
-#mHall .mhTags button {
+:is(#mHall,.martialHall) .mhTags button {
   min-height: 2.65em;
   letter-spacing: 0.2em;
   border-bottom: 2px solid transparent;
 }
-#mHall .mhTags [aria-current] {
+:is(#mHall,.martialHall) .mhTags [aria-current] {
   border-color: var(--gold);
 }
-#mHall .mhActions {
+:is(#mHall,.martialHall) .mhActions {
   margin-top: 1.45em;
   gap: 1em;
 }
-#mHall .mhActions button,
-#mHall .mhPeople button {
+:is(#mHall,.martialHall) .mhActions button,
+:is(#mHall,.martialHall) .mhPeople button {
   min-height: 42px;
   font-size: 0.9em;
   color: var(--bright);
   letter-spacing: 0.12em;
 }
-#mHall :is(.mhActions, .mhDetail article) > button:first-child,
-#mHall .mhDetail article > button {
+:is(#mHall,.martialHall) :is(.mhActions, .mhDetail article) > button:first-child,
+:is(#mHall,.martialHall) .mhDetail article > button {
   border: 1px solid #e4c38e99;
   padding: 0.6em 1.2em;
   background: linear-gradient(105deg, #a2713838, #11171e87);
@@ -202,36 +202,36 @@
   outline-offset: 3px;
   margin: 4px 0.6em 4px 4px;
 }
-#mHall .mhLab:not(:empty) {
+:is(#mHall,.martialHall) .mhLab:not(:empty) {
   margin-top: 1em;
   border-left: 2px solid #dfb47799;
   background: linear-gradient(90deg, #060c13c9, #0a131d55);
   padding: 0.6em 1em;
   animation: mhShow 0.35s both;
 }
-#mHall .mhRow {
+:is(#mHall,.martialHall) .mhRow {
   gap: 0.1em 0.55em;
 }
-#mHall .mhRow button {
+:is(#mHall,.martialHall) .mhRow button {
   padding: 0.24em 0.6em;
   font-size: 0.87em;
   min-height: 36px;
 }
-#mHall .mhRow [aria-current] {
+:is(#mHall,.martialHall) .mhRow [aria-current] {
   background: #e1bd8021;
   box-shadow: inset 0 0 0 1px #e1bd8066;
 }
-#mHall .mhRead {
+:is(#mHall,.martialHall) .mhRead {
   color: #e7d2b1;
   font-size: 0.88em;
   padding: 0.5em 0 0;
   animation: mhShow 0.3s both;
 }
-#mHall .mhRead b {
+:is(#mHall,.martialHall) .mhRead b {
   font-size: 1.35em;
   color: #ffe6ad;
 }
-#mHall .mhRead i {
+:is(#mHall,.martialHall) .mhRead i {
   display: block;
   height: 3px;
   background: linear-gradient(90deg, #dfc38c var(--rate), #c08c7155 var(--rate));
@@ -239,7 +239,7 @@
   transform-origin: left;
   animation: mhBar 0.7s var(--ease) both;
 }
-#mHall .mhFooter {
+:is(#mHall,.martialHall) .mhFooter {
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -248,30 +248,30 @@
   margin: 0 var(--mhGap);
   padding: 0 1em max(0.65em, env(safe-area-inset-bottom));
 }
-#mHall .mhFooter button {
+:is(#mHall,.martialHall) .mhFooter button {
   position: relative;
   flex-direction: column;
   letter-spacing: 0.08em;
   min-height: clamp(66px, 10vh, 110px);
   color: #dacdb9;
 }
-#mHall .mhFooter small {
+:is(#mHall,.martialHall) .mhFooter small {
   color: #cfb480;
   font-size: 0.74em;
   letter-spacing: 0.18em;
 }
-#mHall .mhFooter [aria-current] {
+:is(#mHall,.martialHall) .mhFooter [aria-current] {
   color: #ffdb95;
 }
-#mHall .mhFooter [aria-current]:after {
+:is(#mHall,.martialHall) .mhFooter [aria-current]:after {
   top: 0;
   bottom: auto;
 }
-#mHall .mhBrowse {
+:is(#mHall,.martialHall) .mhBrowse {
   grid-template-columns: clamp(310px, 26vw, 580px) minmax(0, 1fr);
   grid-template-rows: 100%;
 }
-#mHall aside {
+:is(#mHall,.martialHall) aside {
   background: linear-gradient(120deg, #101d25fa, #0c151cee);
   border-right: 1px solid var(--mhLine);
   display: grid;
@@ -279,12 +279,12 @@
   padding: 1.6em 1.35em 1em;
   min-height: 0;
 }
-#mHall .mhFilter {
+:is(#mHall,.martialHall) .mhFilter {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.4em;
 }
-#mHall .mhFilter :is(input, select) {
+:is(#mHall,.martialHall) .mhFilter :is(input, select) {
   min-width: 0;
   width: 100%;
   border: 1px solid var(--mhLine);
@@ -293,19 +293,19 @@
   padding: 0.38em 0.6em;
   font-size: 0.9em;
 }
-#mHall .mhFilter input {
+:is(#mHall,.martialHall) .mhFilter input {
   grid-column: 1/-1;
 }
-#mHall .mhCount {
+:is(#mHall,.martialHall) .mhCount {
   font-size: 0.78em;
   letter-spacing: 0.18em;
   color: #e6c48d;
   margin: 1.5em 0 0.7em;
 }
-#mHall .mhResults {
+:is(#mHall,.martialHall) .mhResults {
   position: relative;
 }
-#mHall .mhResults button {
+:is(#mHall,.martialHall) .mhResults button {
   display: flex;
   justify-content: flex-start;
   gap: 0.8em;
@@ -314,50 +314,50 @@
   border-bottom: 1px solid #d7b87b28;
   text-align: left;
 }
-#mHall .mhResults button[aria-current] {
+:is(#mHall,.martialHall) .mhResults button[aria-current] {
   background: linear-gradient(90deg, #b589493d, transparent);
   box-shadow: inset 2px 0 #f1c586;
 }
-#mHall .mhResults span {
+:is(#mHall,.martialHall) .mhResults span {
   white-space: normal;
   line-height: 1.55;
   letter-spacing: 0.08em;
 }
-#mHall .mhResults small {
+:is(#mHall,.martialHall) .mhResults small {
   font-size: 0.74em;
   color: #c6ac83;
 }
-#mHall .mhResults small:last-child {
+:is(#mHall,.martialHall) .mhResults small:last-child {
   margin-left: auto;
   white-space: normal;
   max-width: 4em;
 }
-#mHall .mhDetail {
+:is(#mHall,.martialHall) .mhDetail {
   padding: 3vh var(--mhGap) 5vh;
 }
-#mHall article {
+:is(#mHall,.martialHall) article {
   margin-top: auto;
   width: min(100%, 40em);
   animation: mhInk 0.55s var(--ease) both;
 }
-#mHall .mhDetail h2 {
+:is(#mHall,.martialHall) .mhDetail h2 {
   font-size: clamp(43px, 5.2vw, 93px);
 }
-#mHall .mhDetail h2.mhLong {
+:is(#mHall,.martialHall) .mhDetail h2.mhLong {
   font-size: clamp(32px, 4vw, 76px);
 }
-#mHall .mhDetail:has(.mhStory) {
+:is(#mHall,.martialHall) .mhDetail:has(.mhStory) {
   background: linear-gradient(0deg, #06111c, #06111cbf 60%, #06111c40);
 }
-#mHall .mhStory {
+:is(#mHall,.martialHall) .mhStory {
   margin-top: 1em;
   border-top: 1px solid var(--mhLine);
 }
-#mHall .mhPeople {
+:is(#mHall,.martialHall) .mhPeople {
   margin-top: 0.7em;
   gap: 1em;
 }
-#mHall .mhPeople img {
+:is(#mHall,.martialHall) .mhPeople img {
   width: 2.55em;
   height: 2.55em;
   object-fit: cover;
@@ -394,40 +394,40 @@
   }
 }
 @media (max-width: 950px) {
-  #mHall .mhCopy {
+  :is(#mHall,.martialHall) .mhCopy {
     width: min(80vw, 34em);
   }
-  #mHall .mhStage:before {
+  :is(#mHall,.martialHall) .mhStage:before {
     background: linear-gradient(90deg, #06111bf7, #06111bcc 55%, transparent);
   }
 }
 @media (max-width: 720px) {
-  #mHall .mhTop {
+  :is(#mHall,.martialHall) .mhTop {
     gap: 0;
     justify-content: space-between;
     padding-inline: 4vw 2vw;
   }
-  #mHall .mhTop b {
+  :is(#mHall,.martialHall) .mhTop b {
     display: none;
   }
-  #mHall .mhTop button {
+  :is(#mHall,.martialHall) .mhTop button {
     letter-spacing: 0.07em;
   }
-  #mHall .mhTop button:last-child {
+  :is(#mHall,.martialHall) .mhTop button:last-child {
     margin-left: 0;
   }
-  #mHall .mhArt {
+  :is(#mHall,.martialHall) .mhArt {
     object-position: 65% 0%;
     height: 52%;
     mask-image: linear-gradient(#000 48%, transparent);
   }
-  #mHall .mhStage:before {
+  :is(#mHall,.martialHall) .mhStage:before {
     background: linear-gradient(0deg, #08121a 44%, transparent 85%);
   }
-  #mHall .mhPage {
+  :is(#mHall,.martialHall) .mhPage {
     padding: 0;
   }
-  #mHall .mhCopy {
+  :is(#mHall,.martialHall) .mhCopy {
     padding: 24dvh 6vw 4vh;
     margin: auto 0 0;
     width: 100%;
@@ -438,137 +438,137 @@
       transparent calc(100% - 16dvh)
     );
   }
-  #mHall h2 {
+  :is(#mHall,.martialHall) h2 {
     font-size: clamp(38px, 11vw, 55px);
   }
-  #mHall .mhTags {
+  :is(#mHall,.martialHall) .mhTags {
     margin: 0.55em 0;
     gap: 1.25em;
   }
-  #mHall p {
+  :is(#mHall,.martialHall) p {
     font-size: 1em;
     line-height: 1.78;
   }
-  #mHall .mhFooter {
+  :is(#mHall,.martialHall) .mhFooter {
     padding: 0 1.1em max(0.35em, env(safe-area-inset-bottom));
     margin: 0;
     gap: 1.5em;
   }
-  #mHall .mhFooter button {
+  :is(#mHall,.martialHall) .mhFooter button {
     min-height: 57px;
     font-size: 0.93em;
   }
-  #mHall .mhBrowse {
+  :is(#mHall,.martialHall) .mhBrowse {
     grid-template-columns: 100%;
     grid-template-rows: minmax(0, 1fr) auto;
   }
-  #mHall aside {
+  :is(#mHall,.martialHall) aside {
     grid-row: 2;
     padding: 0.6em 4vw max(0.65em, env(safe-area-inset-bottom));
     border-top: 1px solid var(--mhLine);
     grid-template-rows: auto auto auto;
   }
-  #mHall .mhFilter {
+  :is(#mHall,.martialHall) .mhFilter {
     display: flex;
     overflow: auto;
     scrollbar-width: thin;
   }
-  #mHall .mhFilter:has(.mhschool) {
+  :is(#mHall,.martialHall) .mhFilter:has(.mhschool) {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  #mHall .mhFilter:has(.mhschool) select {
+  :is(#mHall,.martialHall) .mhFilter:has(.mhschool) select {
     font-size: 0.82em;
     min-height: 35px;
   }
-  #mHall .mhFilter input {
+  :is(#mHall,.martialHall) .mhFilter input {
     flex: 1 0 30%;
   }
-  #mHall .mhFilter select {
+  :is(#mHall,.martialHall) .mhFilter select {
     flex: 0 0 30%;
     padding: 0.25em;
   }
-  #mHall .mhCount {
+  :is(#mHall,.martialHall) .mhCount {
     margin: 0.5em 0 0.15em;
   }
-  #mHall .mhResults {
+  :is(#mHall,.martialHall) .mhResults {
     display: flex;
     gap: 0.65em;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  #mHall .mhResults button {
+  :is(#mHall,.martialHall) .mhResults button {
     width: auto;
     padding: 0.55em;
     flex-shrink: 0;
   }
-  #mHall .mhResults small {
+  :is(#mHall,.martialHall) .mhResults small {
     display: none;
   }
-  #mHall .mhResults span {
+  :is(#mHall,.martialHall) .mhResults span {
     white-space: nowrap;
   }
-  #mHall .mhDetail {
+  :is(#mHall,.martialHall) .mhDetail {
     padding: 0;
   }
-  #mHall .mhDetail article {
+  :is(#mHall,.martialHall) .mhDetail article {
     padding: 20dvh 5vw 2vh;
     background: linear-gradient(0deg, #08121a calc(100% - 24dvh), transparent);
   }
-  #mHall .mhDetail:has(.mhStory) article {
+  :is(#mHall,.martialHall) .mhDetail:has(.mhStory) article {
     padding-top: 6vh;
     background: #08121a70;
   }
-  #mHall .mhActions {
+  :is(#mHall,.martialHall) .mhActions {
     gap: 0.8em;
     margin-top: 1em;
   }
-  #mHall .mhActions button {
+  :is(#mHall,.martialHall) .mhActions button {
     letter-spacing: 0.015em;
   }
-  #mHall .mhDetail h2 {
+  :is(#mHall,.martialHall) .mhDetail h2 {
     font-size: clamp(35px, 10vw, 50px);
   }
-  #mHall .mhDetail h2.mhLong {
+  :is(#mHall,.martialHall) .mhDetail h2.mhLong {
     font-size: clamp(26px, 7.2vw, 36px);
   }
 }
 @media (max-height: 530px) {
-  #mHall .mhTop button {
+  :is(#mHall,.martialHall) .mhTop button {
     min-height: 36px;
   }
-  #mHall .mhFooter button {
+  :is(#mHall,.martialHall) .mhFooter button {
     min-height: 45px;
   }
-  #mHall .mhFooter small {
+  :is(#mHall,.martialHall) .mhFooter small {
     display: none;
   }
-  #mHall .mhCopy {
+  :is(#mHall,.martialHall) .mhCopy {
     padding-top: 4vh;
   }
-  #mHall .mhDetail article {
+  :is(#mHall,.martialHall) .mhDetail article {
     padding-top: 1em;
   }
-  #mHall aside {
+  :is(#mHall,.martialHall) aside {
     padding-block: 0.4em;
   }
-  #mHall .mhCount {
+  :is(#mHall,.martialHall) .mhCount {
     margin: 0.3em 0;
   }
-  #mHall .mhDetail {
+  :is(#mHall,.martialHall) .mhDetail {
     background: #08121a88;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #mHall[open],
-  #mHall * {
+  :is(#mHall,.martialHall)[open],
+  :is(#mHall,.martialHall) * {
     animation: none !important;
     transition: none !important;
   }
 }
 
-#mHall [data-m='picture'],
-#mHall [data-m='shutPicture'] {
+:is(#mHall,.martialHall) [data-m='picture'],
+:is(#mHall,.martialHall) [data-m='shutPicture'] {
   position: absolute;
   right: var(--mhGap);
   top: 1em;
@@ -581,29 +581,29 @@
   font-size: 0.86em;
   color: var(--bright);
 }
-#mHall .mhIllustration {
+:is(#mHall,.martialHall) .mhIllustration {
   width: 100%;
   height: 100dvh;
   background: #060c11;
 }
-#mHall .mhIllustration img {
+:is(#mHall,.martialHall) .mhIllustration img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   animation: mhShow 0.4s both;
 }
-#mHall .mhDetail:has(.mhStory) [data-m='picture'] {
+:is(#mHall,.martialHall) .mhDetail:has(.mhStory) [data-m='picture'] {
   position: relative;
   top: auto;
   right: auto;
   align-self: end;
   margin-bottom: 1em;
 }
-#mHall .mhDetail:has(.mhStory) article {
+:is(#mHall,.martialHall) .mhDetail:has(.mhStory) article {
   padding-top: 0;
 }
 @media (max-height: 530px) {
-  #mHall [data-m='picture'] {
+  :is(#mHall,.martialHall) [data-m='picture'] {
     position: relative;
     top: auto;
     right: auto;
@@ -612,13 +612,13 @@
   }
 }
 
-#mHall .mhSteps {
+:is(#mHall,.martialHall) .mhSteps {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   position: relative;
   margin-block: 0.4em;
 }
-#mHall .mhSteps button {
+:is(#mHall,.martialHall) .mhSteps button {
   display: flex;
   flex-direction: column;
   gap: 0.5em;
@@ -627,7 +627,7 @@
   position: relative;
   color: #c3baa9;
 }
-#mHall .mhSteps button:before {
+:is(#mHall,.martialHall) .mhSteps button:before {
   content: '';
   width: 9px;
   height: 9px;
@@ -636,11 +636,11 @@
   transform: rotate(45deg);
   z-index: 1;
 }
-#mHall .mhSteps button[aria-current]:before {
+:is(#mHall,.martialHall) .mhSteps button[aria-current]:before {
   background: #ffe1a2;
   box-shadow: 0 0 10px #e6ba7c;
 }
-#mHall .mhSteps button:not(:last-child):after {
+:is(#mHall,.martialHall) .mhSteps button:not(:last-child):after {
   content: '';
   position: absolute;
   top: calc(50% - 1.07em);
@@ -649,14 +649,14 @@
   width: 100%;
   background: #bda17888;
 }
-#mHall .mhSteps button[aria-current] {
+:is(#mHall,.martialHall) .mhSteps button[aria-current] {
   color: #ffe1a2;
 }
 @media (max-width: 620px) {
-  #mHall .mhSteps {
+  :is(#mHall,.martialHall) .mhSteps {
     grid-template-columns: repeat(6, 1fr);
   }
-  #mHall .mhSteps button:nth-child(6):after {
+  :is(#mHall,.martialHall) .mhSteps button:nth-child(6):after {
     display: none;
   }
 }

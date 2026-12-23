@@ -1095,3 +1095,12 @@
     min-height: 34px;
   }
 }
+
+main.turning .wheel,
+main.turning .tactics {
+  animation: none;
+}
+.wheel .plate {
+  rotate: var(--rotation, 0deg);
+  transition: rotate 0.5s var(--ease);
+}

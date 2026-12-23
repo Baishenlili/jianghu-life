@@ -145,10 +145,10 @@ function feature(i, init = false) {
   swap(
     '#nameplate',
     button(
-      'person:' + id,
+      'profile:' + id,
       '<span>' + JH.role(p) + '</span><i></i><strong>' + p.name + '</strong>' + svg('arrow'),
       'signature',
-      '查看' + p.name + '的人物立绘',
+      '查看' + p.name + '的生平与立绘',
     ),
   );
 }
@@ -295,7 +295,9 @@ function martial() {
     'slit',
   );
   const wheel =
-    '<div class="wheel"><div class="plate"></div><div class="spokes">' +
+    '<div class="wheel" style="--rotation:' +
+    (entry * 360) / 13 +
+    'deg"><div class="plate"></div><div class="spokes">' +
     LEVELS.map(([n], i) => {
       let angle = (i * Math.PI * 2) / 13;
       return (

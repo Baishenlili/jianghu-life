@@ -1,11 +1,12 @@
-(() => {
+(function createHall(nested) {
   'use strict';
   const data = JH.martial,
     lab = data.labs,
     books = data.play;
   const names = { play: '玩法特色', arts: '武学', weapon: '兵器', treasure: '宝物' };
   const hall = document.createElement('dialog');
-  hall.id = 'mHall';
+  if (!nested) hall.id = 'mHall';
+  hall.className = 'martialHall';
   hall.setAttribute('aria-label', '玩法特色与武道阁');
   document.body.append(hall);
   const el = (selector) => hall.querySelector(selector);
@@ -364,12 +365,11 @@
       );
   }
   function open(key = 'play', term, fromPage = false) {
-    const covered = hall.open && !hall.contains(document.activeElement);
     shelf = key;
     returnPage = fromPage;
     reveal = false;
     frame();
-    if (covered) hall.close();
+
     if (!hall.open) hall.showModal();
     if (shelf === 'play') {
       if (!fromPage) {
@@ -503,10 +503,22 @@
     },
     { passive: true },
   );
-  window.addEventListener('jh:safety', () => {
+  function safetyChanged() {
     if (!hall.open || shelf === 'play') return;
     reveal = false;
     detail();
-  });
-  window.openMartial = open;
+  }
+  window.addEventListener('jh:safety', safetyChanged);
+  if (nested) {
+    hall.addEventListener(
+      'close',
+      () => {
+        window.removeEventListener('jh:safety', safetyChanged);
+        hall.remove();
+      },
+      { once: true },
+    );
+    return open;
+  }
+  window.openMartial = (...a) => (hall.open ? createHall(true) : open)(...a);
 })();

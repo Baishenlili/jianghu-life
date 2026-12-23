@@ -24,7 +24,8 @@ const two = (i) => String(i).padStart(2, '0'),
 function preload(src) {
   if (!qimg.has(src)) {
     let o = new Image();
-    o.onerror=()=>window.jhRetry?.(o);o.src = src;
+    o.onerror = () => window.jhRetry?.(o);
+    o.src = src;
     qimg.set(src, o);
   }
   return qimg.get(src);
@@ -58,6 +59,29 @@ window.toggleAudio = function () {
   }
 };
 music.onplay = music.onpause = audioUI;
+// Some small HTTP preview servers serve MP3 without byte ranges.
+async function enableSeek() {
+  if (
+    !/^https?:/.test(music.src) ||
+    !music.duration ||
+    (music.seekable.length && music.seekable.end(0) > 0)
+  )
+    return;
+  try {
+    const url = music.src,
+      r = await fetch(url);
+    if (!r.ok) return;
+    const blob = await r.blob();
+    if (!blob.size || url !== music.src) return;
+    const resume = !music.paused,
+      pos = music.currentTime;
+    music.src = URL.createObjectURL(blob);
+    music.currentTime = pos;
+    if (resume) play();
+  } catch {}
+}
+if (music.readyState >= 3) enableSeek();
+else music.addEventListener('canplay', enableSeek, { once: true });
 audioUI();
 $('#vol').oninput = (e) => {
   volume = e.target.value / 100;
@@ -393,7 +417,9 @@ function pose() {
   );
   let cap = $('#captions');
   if (style === 'title') {
-    cap.querySelector('b').style.opacity = reduce.matches ? '1' : String(Math.max(0, Math.min(1, (p - .22) * 6)));
+    cap.querySelector('b').style.opacity = reduce.matches
+      ? '1'
+      : String(Math.max(0, Math.min(1, (p - 0.22) * 6)));
   }
   cap.style.opacity = Math.max(0, Math.min(1, (p - 0.07) * 5, (1 - p) * 6));
   cap.style.translate = reduce.matches ? '0' : '0 ' + (1 - p) * 14 + 'px';
