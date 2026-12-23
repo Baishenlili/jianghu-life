@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>江湖一生</title>
+<style>
+html,body{margin:0;background:#0e171d;color:#ebd8af}#jianghu{display:grid;place-items:center;height:100vh;height:100dvh;text-align:center;font:16px/2 serif}#jianghu>*{grid-area:1/1}#jianghu iframe{border:0;width:100%;height:100%}#jianghu b{font-size:30px;letter-spacing:.25em}#jianghu button{background:#631d18;color:#ffe9bd;border:1px solid #c69d60;padding:8px 25px;font:inherit;cursor:pointer}
+</style></head><body>
+<div id="jianghu"><div role="status"><b>江湖一生</b><p>正在展开画卷…</p><button hidden>重新加载</button></div></div>
+<script>
+(()=>{
+const host=document.getElementById('jianghu'), status=host.querySelector('p'), retry=host.querySelector('button');
+const repo='Baishenlili/jianghu-life', key='jianghu-life:stable';
+const mirrors=['cdn','fastly','gcore'].map(x=>'https://'+x+'.jsdelivr.net/gh/'+repo+'@');
+const pointers=['https://raw.githubusercontent.com/'+repo+'/main/current.json',...mirrors.map(m=>m+'main/current.json')];
+const sha=x=>/^[0-9a-f]{40}$/.test(x);
+async function read(url,limit=9000){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),limit);
+ try{const response=await fetch(url,{signal:ctrl.signal,cache:url.endsWith('/current.json')?'no-store':'default'});
+ if(!response.ok)throw Error(response.status);return await response.text()}finally{clearTimeout(timer)}
+}
+async function start(){
+ retry.hidden=true;status.textContent='正在查阅江湖历…';
+ let saved;try{saved=localStorage.getItem(key)}catch{}
+ const tried=new Set();
+ for(const url of [...pointers,null]){
+  try{
+   const data=JSON.parse(url?await read(url,4500):saved);
+   if(!data||!sha(data.website)||!sha(data.assets)||!Object.values(data.portraits).every(sha))continue;
+   const id=JSON.stringify(data);if(tried.has(id))continue;tried.add(id);
+   status.textContent='正在展开山河…';
+   for(const base of mirrors){
+    try{
+     const js=await read(base+data.website+'/loader.js');
+     if(!js.includes('window.jianghuLoader ='))continue;
+     const tag=document.createElement('script');tag.textContent=js;document.body.append(tag);tag.remove();
+     if(window.jianghuLoader)break;
+    }catch{}
+   }
+   if(!window.jianghuLoader)continue;
+   const load=window.jianghuLoader;delete window.jianghuLoader;
+   await load({host,status,mirrors,read,data});
+   try{localStorage.setItem(key,id)}catch{}return;
+  }catch(e){console.warn('江湖一生',e.message)}
+ }
+ status.textContent='画卷加载失败，请检查网络后重试';retry.hidden=false;
+}
+retry.onclick=start;start();
+})();
+</script></body></html>
