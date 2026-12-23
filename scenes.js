@@ -24,7 +24,7 @@ const two = (i) => String(i).padStart(2, '0'),
 function preload(src) {
   if (!qimg.has(src)) {
     let o = new Image();
-    o.src = src;
+    o.onerror=()=>window.jhRetry?.(o);o.src = src;
     qimg.set(src, o);
   }
   return qimg.get(src);

@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>江湖一生 · 山水无框 | 大宋群侠版</title><meta name="theme-color" content="#121a20">
-<link rel="icon" href="art/bird.png"><link rel="preload" as="image" href="art/p1057.webp"><link rel="preload" as="image" href="art/peak.webp"><link rel="preload" as="image" href="art/title.webp"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="main.css"></head>
+<link rel="icon" href="art/bird.png"><link rel="preload" as="image" href="art/p1057.webp"><link rel="preload" as="image" href="art/peak.webp"><link rel="preload" as="image" href="art/title.webp"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="main.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="creator.css"><link rel="stylesheet" href="martial.css"></head>
 <body>
+<div id="awakening"><div><span class="ripple"></span><img src="art/bird.webp" alt=""><b>江湖一生</b><div class="blade"><i></i></div><span role="status">云开山色</span></div><button onclick="this.parentElement.remove()">跳过开场　›</button></div>
 <audio loop preload="auto" src="sound/theme.mp3" id="music"></audio>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
@@ -24,7 +25,7 @@
 <div id="experience"><div id="paint" aria-hidden="true"></div><div id="shade"></div><canvas id="air"></canvas>
 <main tabindex="-1"></main>
 <header><button class="brand" data-go="home" aria-label="金庸群侠传，回到卷首"><img src="art/bird.webp" alt=""><span>金庸群侠传</span></button><nav aria-label="分卷导航" id="nav"></nav>
-<div class="tools"><button id="listen" data-go="audio" aria-label="开启声音" title="开启声音" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button><button data-go="full" id="expand" aria-label="全屏" title="全屏"><svg><use href="#full"/></svg></button><button data-go="directory" aria-label="目录" title="目录"><svg><use href="#bars"/></svg></button></div></header>
+<div class="tools"><button data-go="lookup" aria-label="全站搜索" title="全站搜索"><svg><use href="#search"/></svg></button><button class="coverSwitch" data-go="protect" title="防剧透" aria-label="防剧透" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 11l3 3 5-6"/></svg></button><button id="listen" data-go="audio" aria-label="开启声音" title="开启声音" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button><button data-go="full" id="expand" aria-label="全屏" title="全屏"><svg><use href="#full"/></svg></button><button data-go="directory" aria-label="目录" title="目录"><svg><use href="#bars"/></svg></button><button data-go="life" class="lifeSeal">入世</button></div></header>
 <div id="curtain" aria-hidden="true"></div><div class="texture"></div></div>
 <dialog id="directory" aria-label="分卷目录"><div class="wrap"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><div id="chapters"></div>
 <div id="soundtrack" hidden><!-- Lucian UX/UI Prompt #007 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#007 -->
@@ -173,8 +174,8 @@ Live demo: https://lucianlabs.dev/uxui-prompt/#007
 })();
 </script>
 <label>音量 <input type="range" id="vol" aria-label="音量" min="0" max="100" value="60"></label><button class="under" data-go="directory">回到目录</button></div></div></dialog>
-<dialog class="all" id="collection" aria-label="全部立绘"><div class="lib"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><div class="libraryHeading"><h2>群侠图录</h2><span id="total" aria-live="polite"></span><select id="book" aria-label="按原著筛选"></select><label><svg><use href="#search"/></svg><input type="search" placeholder="寻人名、门派或故里" aria-label="搜索人物" id="query"></label></div><div id="results"></div></div></dialog>
+<dialog class="all" id="collection" aria-label="全部立绘"><div class="lib"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><div class="libraryHeading"><h2>群侠图录</h2><span id="total" aria-live="polite"></span><select id="book" aria-label="按原著筛选"></select><select id="castEra" aria-label="按时代筛选"><option value="">历代</option></select><label><svg><use href="#search"/></svg><input type="search" placeholder="姓名、别名、门派、故里" aria-label="搜索人物" id="query"></label></div><div id="results"></div></div></dialog>
 <dialog class="all" id="viewer" aria-label="原画鉴赏"><div class="original"><button class="dismiss" aria-label="关闭" data-go="close"><svg><use href="#close"/></svg></button><figure><img id="print" draggable="false" alt=""><figcaption></figcaption></figure><button class="round left" data-go="vprev" aria-label="上一位"><svg><use href="#prev"/></svg></button><button class="round right" data-go="vnext" aria-label="下一位"><svg><use href="#next"/></svg></button></div></dialog>
 <dialog class="all" id="film" aria-label="江湖一生 · 群侠映卷"><div id="theatre"><div id="cinema"></div><div id="captions"></div><div id="letterbox"></div><button data-go="close" aria-label="关闭短片" class="dismiss"><svg><use href="#close"/></svg></button><div class="controls"><button data-go="pause" aria-label="暂停短片" id="pauseBtn"></button><span id="elapsed"></span><input type="range" min="0" max="42" step=".05" value="0" aria-label="短片进度" id="seek"><span>00:42</span><button data-go="audio" aria-label="切换声音" id="reelAudio"></button></div></div></dialog>
-<script src="roster.js"></script><script src="meridian.js"></script><script src="content.js"></script><script src="scenes.js"></script><script src="app.js"></script>
+<script src="roster.js"></script><script src="meridian.js"></script><script src="content.js"></script><script src="scenes.js"></script><script src="chronicle-data.js"></script><script src="atlas-data.js"></script><script src="martial-data.js"></script><script src="edition.js"></script><script src="atlas.js"></script><script src="creator.js"></script><script src="martial.js"></script><script src="app.js"></script>
 </body></html>

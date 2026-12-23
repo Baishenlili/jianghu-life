@@ -18,8 +18,15 @@ let page = 'home',
   filtered = roster,
   drag = null,
   resetTimer;
+const extras = [
+  ['playbook', '玩法特色'],
+  ['life', '入世'],
+];
 const actions = chapters.map((c) => c[0]);
-const ordered = [...leads.map((c) => byId(c[0])), ...roster.filter((p) => !leads.some((c) => c[0] === p.id))];
+const ordered = [
+  ...leads.map((c) => byId(c[0])),
+  ...roster.filter((p) => !leads.some((c) => c[0] === p.id)),
+];
 const medallion = (id, action = 'person', on = false) =>
   button(
     action + ':' + id,
@@ -52,11 +59,21 @@ const swap = (id, s) => {
       { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' },
     );
 };
-nav.innerHTML = chapters.map((c) => button(c[0], '<span>' + c[1] + '</span>')).join('');
+nav.innerHTML = chapters
+  .concat([extras[0]])
+  .map((c) => button(c[0], '<span>' + c[1] + '</span>'))
+  .join('');
 $('#chapters').innerHTML =
   '<img src="art/title.webp" class="mark" alt="江湖一生">' +
-  chapters.map((c, i) => button(c[0], '<small>0' + (i + 1) + '</small>' + c[1] + svg('arrow'))).join('') +
-  button('soundtrack', svg('audio') + '听原声', 'under');
+  chapters
+    .concat(extras)
+    .map((c, i) => button(c[0], '<small>0' + (i + 1) + '</small>' + c[1] + svg('arrow')))
+    .join('') +
+  '<div class="quickrow">' +
+  button('lookup', svg('search') + '搜索') +
+  button('protect', '防剧透 · 开', 'coverSwitch') +
+  button('soundtrack', svg('audio') + '原声') +
+  '</div>';
 function render(s) {
   main.innerHTML = s;
   main.focus({ preventScroll: true });
@@ -86,7 +103,11 @@ function openChapter(k, custom = false) {
   if (k === 'home') home();
   if (k === 'intro') intro();
   if (k === 'years') clockPage();
-  if (k === 'lands') mapPage();
+  if (k === 'lands') {
+    scene('atlas', null, 'atlas', 'veil');
+    render('');
+    initAtlas(main);
+  }
   if (k === 'cast') people();
   if (k === 'martial') martial();
   if (k === 'clans') factions();
@@ -125,7 +146,7 @@ function feature(i, init = false) {
     '#nameplate',
     button(
       'person:' + id,
-      '<span>' + p.role + '</span><i></i><strong>' + p.name + '</strong>' + svg('arrow'),
+      '<span>' + JH.role(p) + '</span><i></i><strong>' + p.name + '</strong>' + svg('arrow'),
       'signature',
       '查看' + p.name + '的人物立绘',
     ),
@@ -144,7 +165,10 @@ function intro() {
       '</h3><p>' +
       body +
       '</p>' +
+      '<div class="duet">' +
       link(action, next) +
+      button('anthology', '十五部群侠志' + svg('list'), 'link') +
+      '</div>' +
       '</section><div class="journey">' +
       intros
         .map((a, i) =>
@@ -166,7 +190,8 @@ function clockPage() {
       '</h2><p>' +
       text +
       '</p>' +
-      (id ? link('person:' + id, '人物　' + byId(id).name) : link('place:5', '山河　辽东雪岭')) +
+      (id ? link('person:' + id, '人物　' + byId(id).name) : link('north', '山河　辽东雪岭')) +
+      button('stories', svg('list') + '查阅全卷', 'storyAccess') +
       '</section><div class="yearNum"><strong>' +
       yr +
       '</strong> 年</div><div class="timeline"><div class="scale">' +
@@ -196,63 +221,13 @@ function clockPage() {
     swap(
       '.era',
       head('大宋江湖历　／　' + w, t, d) +
-        (id ? link('person:' + id, '人物　' + byId(id).name) : link('place:5', '山河　辽东雪岭')),
+        (id ? link('person:' + id, '人物　' + byId(id).name) : link('north', '山河　辽东雪岭')) +
+        button('stories', svg('list') + '查阅全卷', 'storyAccess'),
     );
     $('.yearNum strong').textContent = yr;
     $$('.scale button').forEach((b, i) => b.classList.toggle('on', v === i));
     scrub.setAttribute('aria-valuetext', '大宋江湖历' + yr + '年');
   };
-}
-function mapPage() {
-  root.classList.toggle('detail', place >= 0);
-  if (place < 0) {
-    scene('atlas', null, 'atlas', 'veil');
-    render(
-      '<div class="atlasTitle">' +
-        eyebrow('山河舆图　／　六地选览') +
-        '<h2>大宋山河</h2></div><div class="pins">' +
-        places
-          .map(
-            ([name, , bg, x, y], i) =>
-              '<button data-go="place:' +
-              i +
-              '" style="--x:' +
-              x +
-              '%;--y:' +
-              y +
-              '%;--i:' +
-              i +
-              '"><i></i><strong>' +
-              name +
-              '</strong><span class="postcard"><img alt="" src="' +
-              pic(bg) +
-              '"><small>' +
-              places[i][1] +
-              '</small></span></button>',
-          )
-          .join('') +
-        '</div><div class="mapHint">' +
-        svg('pin') +
-        '点选地名，赏一方山水</div>',
-    );
-    return;
-  }
-  const [name, zone, bg, , , desc, l, cmd] = places[place];
-  scene(bg, null, '', 'slit');
-  render(
-    '<section class="content region">' +
-      head('山河图　／　' + zone, name, desc) +
-      link(cmd, l) +
-      '</section><footer class="foot">' +
-      button('lands', svg('prev') + '返回舆图', 'under') +
-      '<div>' +
-      round('prev') +
-      '<span>' +
-      two(place + 1) +
-      ' / 06</span>' +
-      round('next') +
-      '</div></footer>',
-  );
 }
 function people() {
   const p = byId(castId),
@@ -280,7 +255,7 @@ function people() {
       '<h2>' +
       p.name +
       '</h2><h3>' +
-      p.role +
+      JH.role(p) +
       '</h3><div class="facts">' +
       [
         ['故里', p.origin],
@@ -290,7 +265,10 @@ function people() {
         .map((pair) => '<p><b>' + pair[0] + '</b><span>' + pair[1] + '</span></p>')
         .join('') +
       '</div>' +
+      '<div class="duet">' +
       button('gallery', svg('grid') + '全部立绘 <small>250</small>', 'catalog') +
+      button('profile:' + p.id, '生平与扮演' + svg('next'), 'storyAccess') +
+      '</div>' +
       '</section><footer class="castFoot">' +
       (returnTo
         ? button('resume', svg('prev') + '返回' + chapters.find((c) => c[0] === returnTo)[1], 'under')
@@ -309,7 +287,9 @@ function martial() {
   const items = artLists[school],
     curr = items[entry];
   scene(
-    school === 0 ? 'peak' : (school === 1 ? ['scroll', 'palm', 'steps'] : ['weapon', 'iron', 'jade'])[entry],
+    school === 0
+      ? 'peak'
+      : (school === 1 ? ['scroll', 'palm', 'steps'] : ['weapon', 'iron', 'jade'])[entry],
     null,
     '',
     'slit',
@@ -329,7 +309,7 @@ function martial() {
         (i === entry ? 'on' : '') +
         '" aria-label="第' +
         (i + 1) +
-        '境 ' +
+        '关 ' +
         n +
         '">' +
         (i + 1) +
@@ -340,18 +320,19 @@ function martial() {
     curr[0] +
     '</strong><small>第 ' +
     two(entry + 1) +
-    ' 境</small></div></div>';
+    ' 关</small></div></div>';
   const desc = school === 0 ? curr[1] : curr[2],
     brow =
       school === 0
-        ? '内家功候　／　十三境'
+        ? '内家功候　／　十三关'
         : school === 1
           ? '天阶外功　／　' + curr[1]
           : '神兵宝物　／　' + curr[1];
   render(
-    tabs(['武道十三境', '武学秘籍', '神兵宝物'], school, 'school', 'categories') +
+    tabs(['武道十三关', '武学秘籍', '神兵利器', '奇珍异宝'], school, 'school', 'categories') +
       '<section class="content tactics">' +
       head(brow, curr[0], desc) +
+      button('playbook', '玩法演示' + svg('next'), 'storyAccess') +
       (school === 1 ? link('person:' + curr[3], '人物　' + byId(curr[3]).name) : '') +
       '<div class="numbered">' +
       round('prev') +
@@ -381,14 +362,17 @@ function findPeople() {
   filtered = roster.filter(
     (p) =>
       (book.selectedIndex === 0 || p.book === book.value) &&
-      [p.name, p.origin, p.role, p.book].some((v) => v.includes(query)),
+      (!$('#castEra').value ||
+        JH.byHero[p.id].some((e) => e.volume === $('#castEra').value) ||
+        JH.personEra(p.id) === $('#castEra').value) &&
+      JH.matchHero(p, query),
   );
   $('#total').textContent = filtered.length + ' / 250';
   $('#results').innerHTML = filtered.length
     ? filtered
         .map((p) =>
           button(
-            'select:' + p.id,
+            'profile:' + p.id,
             '<img loading="lazy" draggable="false" src="' +
               photo(p.id, true) +
               '" alt=""><span>' +
@@ -401,13 +385,19 @@ function findPeople() {
     : '<div class="none">未寻得此人' + button('reset', '清除筛选', 'under') + '</div>';
   $('#results').scrollTop = 0;
 }
-$('#query').oninput = $('#book').onchange = findPeople;
+$('#castEra').innerHTML += [...new Set(JH.events.map((e) => e.volume))]
+  .map((v) => '<option>' + v + '</option>')
+  .join('');
+$('#query').oninput = $('#book').onchange = $('#castEra').onchange = findPeople;
 function displayArt(dir = 0) {
-  if (dir) shiftCast(dir);
+  if (dir && viewer.dataset.person) {
+    let i = ordered.findIndex((x) => x.id === viewer.dataset.person);
+    viewer.dataset.person = ordered[(i + dir + 250) % 250].id;
+  } else if (dir) shiftCast(dir);
   const p = byId(castId);
   $('#print').src = photo(p.id);
   $('#print').alt = p.name;
-  $('figcaption').textContent = p.name + '　·　' + p.book;
+  $('#viewer figcaption').textContent = p.name + '　·　' + p.book;
   $('.original').classList.remove('zoom');
   if (!viewer.open) viewer.showModal();
 }
@@ -444,8 +434,34 @@ function shift(dir) {
 function act(cmd) {
   const [k, v] = cmd.split(':'),
     n = Number(v);
+  if (k === 'protect') return JH.toggle();
+  if (k === 'profile') return showPerson(v);
+  if (
+    k === 'lookup' ||
+    k === 'stories' ||
+    k === 'anthology' ||
+    k === 'playbook' ||
+    k === 'life' ||
+    k === 'north' ||
+    k === 'allclans' ||
+    k === 'seat'
+  ) {
+    if (directory.open) directory.close();
+    play();
+    sfx('flip');
+    return {
+      lookup: window.lookup,
+      stories: () => window.showStories(),
+      anthology: window.anthology,
+      playbook: () => openMartial('play'),
+      life: () => enterLife(),
+      north: () => openAtlas({ place: '辽东雪岭' }),
+      allclans: () => atlasList('clan'),
+      seat: () => openAtlas({ clan: clan === 2 ? '桃花岛门下' : clans[clan][0] }),
+    }[k]();
+  }
   if (k === 'close') {
-    const modal = $('dialog[open]');
+    const modal = document.activeElement.closest('dialog') || $('dialog[open]');
     if (modal) modal.close();
     return;
   }
@@ -475,7 +491,7 @@ function act(cmd) {
   if (k === 'vprev' || k === 'vnext') return displayArt(k === 'vprev' ? -1 : 1);
   if (k === 'reset') {
     $('#query').value = '';
-    $('#book').selectedIndex = 0;
+    $('#book').selectedIndex = $('#castEra').selectedIndex = 0;
     findPeople();
     return;
   }
@@ -485,7 +501,10 @@ function act(cmd) {
     if (innerWidth > 900) $('#query').focus();
     return;
   }
-  if (k === 'fullArt') return displayArt();
+  if (k === 'fullArt') {
+    delete viewer.dataset.person;
+    return displayArt();
+  }
   if (collection.open) collection.close();
   if (directory.open) directory.close();
   play();
@@ -520,6 +539,7 @@ function act(cmd) {
     intro();
   }
   if (k === 'clan') return pickClan(n);
+  if (k === 'school' && n > 0) return openMartial(['', 'arts', 'weapon', 'treasure'][n]);
   if (k === 'school') {
     school = n;
     entry = 0;
@@ -550,7 +570,10 @@ document.addEventListener('click', (e) => {
       a = e.offsetX / e.target.clientWidth,
       b = e.offsetY / e.target.clientHeight;
     f.classList.toggle('zoom');
-    f.scrollTo(a * e.target.clientWidth - f.clientWidth / 2, b * e.target.clientHeight - f.clientHeight / 2);
+    f.scrollTo(
+      a * e.target.clientWidth - f.clientWidth / 2,
+      b * e.target.clientHeight - f.clientHeight / 2,
+    );
   }
   if (e.target === cinema || e.target.closest('#cinema')) act('pause');
 });
@@ -596,7 +619,8 @@ let lastWheel = 0,
 root.addEventListener(
   'wheel',
   (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || $('dialog[open]')) return;
+    if (page === 'lands' || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || $('dialog[open]'))
+      return;
     let now = performance.now();
     if (now - lastWheel < 900) return;
     amount += e.deltaY;
@@ -614,7 +638,11 @@ for (const target of [main, viewer]) {
   target.addEventListener(
     'touchstart',
     (e) => {
-      if (e.target.closest('input,.zoom,.scale,.caststrip,.favorites') || e.touches.length !== 1) {
+      if (
+        (page === 'lands' && target === main) ||
+        e.target.closest('input,.wheel,.zoom,.scale,.caststrip,.favorites') ||
+        e.touches.length !== 1
+      ) {
         drag = null;
         return;
       }
@@ -636,6 +664,8 @@ for (const target of [main, viewer]) {
     { passive: true },
   );
 }
+viewer.onclose = () => delete viewer.dataset.person;
+JH.start();
 const first = location.hash.slice(1);
 openChapter(actions.includes(first) ? first : 'home');
 setTimeout(() => {
@@ -649,11 +679,18 @@ setTimeout(() => {
     'cliff',
     'border',
     'weapon',
-    'scroll', 'iron', 'palm', 'steps', 'jade', 'p0505', 'p0771', 'p0026',
+    'scroll',
+    'iron',
+    'palm',
+    'steps',
+    'jade',
+    'p0505',
+    'p0771',
+    'p0026',
   ])
     preload(pic(bg));
   for (let [id] of leads) preload(pic('p' + id));
-}, 800);
+}, 4000);
 function factions() {
   scene('scroll', null, '', 'veil');
   render(
@@ -675,7 +712,8 @@ function factions() {
         )
         .join('') +
       '</div><footer class="clanFoot">' +
-      link('martial', '研习武学') +
+      link('allclans', '全部势力 · 203') +
+      button('seat', '查看本门' + svg('next'), 'storyAccess') +
       '</footer>',
   );
   pickClan(clan);

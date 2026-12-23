@@ -1,0 +1,662 @@
+#mHall {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  --mhLine: #cca56850;
+  --mhGap: clamp(15px, 4.5vw, 100px);
+  font:
+    500 clamp(15px, 1.08vw, 22px)/1.65 Song,
+    serif;
+  color: var(--ivory);
+  background: #08121a;
+  color-scheme: dark;
+}
+#mHall[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: mhShow 0.35s both;
+}
+#mHall .mhTop {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 4vw, 64px);
+  padding: max(4px, env(safe-area-inset-top)) var(--mhGap) 4px;
+  background: linear-gradient(0deg, #17242d, #0b1218);
+  border-bottom: 1px solid var(--mhLine);
+  z-index: 1;
+}
+#mHall .mhTop b {
+  font: 400 1.8em Brush;
+  color: var(--gold);
+  margin-right: 4vw;
+  letter-spacing: 0.14em;
+}
+#mHall .mhTop button {
+  min-height: clamp(46px, 7vh, 90px);
+  letter-spacing: 0.16em;
+  position: relative;
+}
+#mHall .mhTop button:last-child {
+  margin-left: auto;
+  font: 300 32px/1 Arial;
+  letter-spacing: 0;
+  min-width: 38px;
+}
+#mHall button[aria-current] {
+  color: #ffdf9d;
+  text-shadow: 0 0 15px #ebad56a1;
+}
+#mHall .mhTop [aria-current]:after,
+#mHall .mhFooter [aria-current]:after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  inset: auto -8px -4px;
+  background: linear-gradient(90deg, transparent, #ffe1a1, transparent);
+  box-shadow: 0 0 11px #cca36355;
+}
+#mHall .mhStage,
+#mHall .mhBrowse {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  isolation: isolate;
+}
+#mHall .mhStage:has(.mhBrowse) {
+  grid-template-rows: 100%;
+}
+#mHall .mhArt,
+#mHall .mhStage:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+  animation:
+    mhShow 0.7s both,
+    mhPan 15s ease-out both;
+}
+#mHall .mhStage:before {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #050e17f0, #07121cc9 30%, #07111b6b 50%, transparent 77%),
+    linear-gradient(0deg, #06111b 0%, transparent 30%);
+  animation: none;
+}
+#mHall .mhStage:has(.mhBrowse):before {
+  background:
+    linear-gradient(0deg, #07111bf7 1%, #06101bde 20%, transparent 55%),
+    linear-gradient(90deg, #08151d 15%, transparent 60%);
+}
+#mHall :is(.mhPage, .mhResults, .mhDetail, .mhFooter) {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bfa27265 transparent;
+}
+#mHall .mhPage,
+#mHall .mhDetail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 3vh calc(var(--mhGap) * 1.42);
+}
+#mHall .mhCopy {
+  margin-block: auto;
+  width: min(46vw, 35em);
+  animation: mhInk 0.58s var(--ease) both;
+}
+#mHall .mhSeal {
+  color: var(--bright);
+  font-size: 0.87em;
+  letter-spacing: 0.23em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 0.6em;
+}
+#mHall .mhSeal:before {
+  content: '';
+  border: 1px solid var(--gold);
+  width: 0.55em;
+  height: 0.55em;
+  transform: rotate(45deg);
+  background: #86372b;
+  outline: 1px solid #bd916865;
+  outline-offset: 3px;
+  margin-left: 5px;
+}
+#mHall .mhSeal:after {
+  flex-shrink: 8;
+  content: '';
+  width: 7em;
+  height: 1px;
+  background: linear-gradient(90deg, var(--mhLine), transparent);
+}
+#mHall h2 {
+  font-size: clamp(48px, min(6vw, 10vh), 120px);
+  letter-spacing: 0.04em;
+  color: #fff3d6;
+  text-shadow: 0 2px 20px #000b;
+}
+#mHall p {
+  font-size: 1.06em;
+  line-height: 1.88;
+  letter-spacing: 0.065em;
+  margin-top: 0.72em;
+  user-select: text;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 16px #020c13;
+}
+#mHall p + p,
+#mHall .mhStory p {
+  font-size: 0.93em;
+  color: #ecdfc9;
+}
+#mHall .mhTags,
+#mHall .mhActions,
+#mHall .mhPeople,
+#mHall .mhRow {
+  display: flex;
+  gap: 0.55em;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#mHall .mhTags {
+  margin: 1em 0;
+  border-bottom: 1px solid var(--mhLine);
+  gap: 1.5em;
+}
+#mHall .mhTags button {
+  min-height: 2.65em;
+  letter-spacing: 0.2em;
+  border-bottom: 2px solid transparent;
+}
+#mHall .mhTags [aria-current] {
+  border-color: var(--gold);
+}
+#mHall .mhActions {
+  margin-top: 1.45em;
+  gap: 1em;
+}
+#mHall .mhActions button,
+#mHall .mhPeople button {
+  min-height: 42px;
+  font-size: 0.9em;
+  color: var(--bright);
+  letter-spacing: 0.12em;
+}
+#mHall :is(.mhActions, .mhDetail article) > button:first-child,
+#mHall .mhDetail article > button {
+  border: 1px solid #e4c38e99;
+  padding: 0.6em 1.2em;
+  background: linear-gradient(105deg, #a2713838, #11171e87);
+  outline: 1px solid #9b713d70;
+  outline-offset: 3px;
+  margin: 4px 0.6em 4px 4px;
+}
+#mHall .mhLab:not(:empty) {
+  margin-top: 1em;
+  border-left: 2px solid #dfb47799;
+  background: linear-gradient(90deg, #060c13c9, #0a131d55);
+  padding: 0.6em 1em;
+  animation: mhShow 0.35s both;
+}
+#mHall .mhRow {
+  gap: 0.1em 0.55em;
+}
+#mHall .mhRow button {
+  padding: 0.24em 0.6em;
+  font-size: 0.87em;
+  min-height: 36px;
+}
+#mHall .mhRow [aria-current] {
+  background: #e1bd8021;
+  box-shadow: inset 0 0 0 1px #e1bd8066;
+}
+#mHall .mhRead {
+  color: #e7d2b1;
+  font-size: 0.88em;
+  padding: 0.5em 0 0;
+  animation: mhShow 0.3s both;
+}
+#mHall .mhRead b {
+  font-size: 1.35em;
+  color: #ffe6ad;
+}
+#mHall .mhRead i {
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #dfc38c var(--rate), #c08c7155 var(--rate));
+  margin: 0.5em 0;
+  transform-origin: left;
+  animation: mhBar 0.7s var(--ease) both;
+}
+#mHall .mhFooter {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  border-top: 1px solid var(--mhLine);
+  margin: 0 var(--mhGap);
+  padding: 0 1em max(0.65em, env(safe-area-inset-bottom));
+}
+#mHall .mhFooter button {
+  position: relative;
+  flex-direction: column;
+  letter-spacing: 0.08em;
+  min-height: clamp(66px, 10vh, 110px);
+  color: #dacdb9;
+}
+#mHall .mhFooter small {
+  color: #cfb480;
+  font-size: 0.74em;
+  letter-spacing: 0.18em;
+}
+#mHall .mhFooter [aria-current] {
+  color: #ffdb95;
+}
+#mHall .mhFooter [aria-current]:after {
+  top: 0;
+  bottom: auto;
+}
+#mHall .mhBrowse {
+  grid-template-columns: clamp(310px, 26vw, 580px) minmax(0, 1fr);
+  grid-template-rows: 100%;
+}
+#mHall aside {
+  background: linear-gradient(120deg, #101d25fa, #0c151cee);
+  border-right: 1px solid var(--mhLine);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  padding: 1.6em 1.35em 1em;
+  min-height: 0;
+}
+#mHall .mhFilter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4em;
+}
+#mHall .mhFilter :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--mhLine);
+  background: #0b121acc;
+  min-height: 39px;
+  padding: 0.38em 0.6em;
+  font-size: 0.9em;
+}
+#mHall .mhFilter input {
+  grid-column: 1/-1;
+}
+#mHall .mhCount {
+  font-size: 0.78em;
+  letter-spacing: 0.18em;
+  color: #e6c48d;
+  margin: 1.5em 0 0.7em;
+}
+#mHall .mhResults {
+  position: relative;
+}
+#mHall .mhResults button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.8em;
+  width: 100%;
+  padding: 0.88em 0.65em;
+  border-bottom: 1px solid #d7b87b28;
+  text-align: left;
+}
+#mHall .mhResults button[aria-current] {
+  background: linear-gradient(90deg, #b589493d, transparent);
+  box-shadow: inset 2px 0 #f1c586;
+}
+#mHall .mhResults span {
+  white-space: normal;
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+}
+#mHall .mhResults small {
+  font-size: 0.74em;
+  color: #c6ac83;
+}
+#mHall .mhResults small:last-child {
+  margin-left: auto;
+  white-space: normal;
+  max-width: 4em;
+}
+#mHall .mhDetail {
+  padding: 3vh var(--mhGap) 5vh;
+}
+#mHall article {
+  margin-top: auto;
+  width: min(100%, 40em);
+  animation: mhInk 0.55s var(--ease) both;
+}
+#mHall .mhDetail h2 {
+  font-size: clamp(43px, 5.2vw, 93px);
+}
+#mHall .mhDetail h2.mhLong {
+  font-size: clamp(32px, 4vw, 76px);
+}
+#mHall .mhDetail:has(.mhStory) {
+  background: linear-gradient(0deg, #06111c, #06111cbf 60%, #06111c40);
+}
+#mHall .mhStory {
+  margin-top: 1em;
+  border-top: 1px solid var(--mhLine);
+}
+#mHall .mhPeople {
+  margin-top: 0.7em;
+  gap: 1em;
+}
+#mHall .mhPeople img {
+  width: 2.55em;
+  height: 2.55em;
+  object-fit: cover;
+  object-position: 50% 15%;
+  border-radius: 50%;
+  border: 1px solid #c89652aa;
+  margin-right: 0.55em;
+}
+@keyframes mhInk {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes mhShow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mhPan {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes mhBar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 950px) {
+  #mHall .mhCopy {
+    width: min(80vw, 34em);
+  }
+  #mHall .mhStage:before {
+    background: linear-gradient(90deg, #06111bf7, #06111bcc 55%, transparent);
+  }
+}
+@media (max-width: 720px) {
+  #mHall .mhTop {
+    gap: 0;
+    justify-content: space-between;
+    padding-inline: 4vw 2vw;
+  }
+  #mHall .mhTop b {
+    display: none;
+  }
+  #mHall .mhTop button {
+    letter-spacing: 0.07em;
+  }
+  #mHall .mhTop button:last-child {
+    margin-left: 0;
+  }
+  #mHall .mhArt {
+    object-position: 65% 0%;
+    height: 52%;
+    mask-image: linear-gradient(#000 48%, transparent);
+  }
+  #mHall .mhStage:before {
+    background: linear-gradient(0deg, #08121a 44%, transparent 85%);
+  }
+  #mHall .mhPage {
+    padding: 0;
+  }
+  #mHall .mhCopy {
+    padding: 24dvh 6vw 4vh;
+    margin: auto 0 0;
+    width: 100%;
+    background: linear-gradient(
+      0deg,
+      #08121a calc(100% - 34dvh),
+      #08121aa8 calc(100% - 25dvh),
+      transparent calc(100% - 16dvh)
+    );
+  }
+  #mHall h2 {
+    font-size: clamp(38px, 11vw, 55px);
+  }
+  #mHall .mhTags {
+    margin: 0.55em 0;
+    gap: 1.25em;
+  }
+  #mHall p {
+    font-size: 1em;
+    line-height: 1.78;
+  }
+  #mHall .mhFooter {
+    padding: 0 1.1em max(0.35em, env(safe-area-inset-bottom));
+    margin: 0;
+    gap: 1.5em;
+  }
+  #mHall .mhFooter button {
+    min-height: 57px;
+    font-size: 0.93em;
+  }
+  #mHall .mhBrowse {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #mHall aside {
+    grid-row: 2;
+    padding: 0.6em 4vw max(0.65em, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--mhLine);
+    grid-template-rows: auto auto auto;
+  }
+  #mHall .mhFilter {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #mHall .mhFilter:has(.mhschool) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #mHall .mhFilter:has(.mhschool) select {
+    font-size: 0.82em;
+    min-height: 35px;
+  }
+  #mHall .mhFilter input {
+    flex: 1 0 30%;
+  }
+  #mHall .mhFilter select {
+    flex: 0 0 30%;
+    padding: 0.25em;
+  }
+  #mHall .mhCount {
+    margin: 0.5em 0 0.15em;
+  }
+  #mHall .mhResults {
+    display: flex;
+    gap: 0.65em;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #mHall .mhResults button {
+    width: auto;
+    padding: 0.55em;
+    flex-shrink: 0;
+  }
+  #mHall .mhResults small {
+    display: none;
+  }
+  #mHall .mhResults span {
+    white-space: nowrap;
+  }
+  #mHall .mhDetail {
+    padding: 0;
+  }
+  #mHall .mhDetail article {
+    padding: 20dvh 5vw 2vh;
+    background: linear-gradient(0deg, #08121a calc(100% - 24dvh), transparent);
+  }
+  #mHall .mhDetail:has(.mhStory) article {
+    padding-top: 6vh;
+    background: #08121a70;
+  }
+  #mHall .mhActions {
+    gap: 0.8em;
+    margin-top: 1em;
+  }
+  #mHall .mhActions button {
+    letter-spacing: 0.015em;
+  }
+  #mHall .mhDetail h2 {
+    font-size: clamp(35px, 10vw, 50px);
+  }
+  #mHall .mhDetail h2.mhLong {
+    font-size: clamp(26px, 7.2vw, 36px);
+  }
+}
+@media (max-height: 530px) {
+  #mHall .mhTop button {
+    min-height: 36px;
+  }
+  #mHall .mhFooter button {
+    min-height: 45px;
+  }
+  #mHall .mhFooter small {
+    display: none;
+  }
+  #mHall .mhCopy {
+    padding-top: 4vh;
+  }
+  #mHall .mhDetail article {
+    padding-top: 1em;
+  }
+  #mHall aside {
+    padding-block: 0.4em;
+  }
+  #mHall .mhCount {
+    margin: 0.3em 0;
+  }
+  #mHall .mhDetail {
+    background: #08121a88;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mHall[open],
+  #mHall * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#mHall [data-m='picture'],
+#mHall [data-m='shutPicture'] {
+  position: absolute;
+  right: var(--mhGap);
+  top: 1em;
+  z-index: 1;
+  background: #0c1721c4;
+  border: 1px solid #ddc08a75;
+  min-height: 40px;
+  padding: 0.45em 1.1em;
+  letter-spacing: 0.12em;
+  font-size: 0.86em;
+  color: var(--bright);
+}
+#mHall .mhIllustration {
+  width: 100%;
+  height: 100dvh;
+  background: #060c11;
+}
+#mHall .mhIllustration img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: mhShow 0.4s both;
+}
+#mHall .mhDetail:has(.mhStory) [data-m='picture'] {
+  position: relative;
+  top: auto;
+  right: auto;
+  align-self: end;
+  margin-bottom: 1em;
+}
+#mHall .mhDetail:has(.mhStory) article {
+  padding-top: 0;
+}
+@media (max-height: 530px) {
+  #mHall [data-m='picture'] {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: end;
+    margin-bottom: 0.5em;
+  }
+}
+
+#mHall .mhSteps {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  position: relative;
+  margin-block: 0.4em;
+}
+#mHall .mhSteps button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  font-size: 0.8em;
+  min-height: 44px;
+  position: relative;
+  color: #c3baa9;
+}
+#mHall .mhSteps button:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #101c25;
+  box-shadow: inset 0 0 0 1px #bda178;
+  transform: rotate(45deg);
+  z-index: 1;
+}
+#mHall .mhSteps button[aria-current]:before {
+  background: #ffe1a2;
+  box-shadow: 0 0 10px #e6ba7c;
+}
+#mHall .mhSteps button:not(:last-child):after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.07em);
+  height: 1px;
+  left: 50%;
+  width: 100%;
+  background: #bda17888;
+}
+#mHall .mhSteps button[aria-current] {
+  color: #ffe1a2;
+}
+@media (max-width: 620px) {
+  #mHall .mhSteps {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #mHall .mhSteps button:nth-child(6):after {
+    display: none;
+  }
+}

@@ -1,7 +1,8 @@
 // Resource resolver for the static edition of 江湖一生.
 window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   const urls = (revision, name) => mirrors.map(base => base + revision + '/' + name);
-  const site = name => urls(data.website, name);
+  if (![data.gallery,data.library].every(id=>/^[0-9a-f]{40}$/.test(id))) throw Error('版本清单不完整');
+  const site = name => urls(/^(?:roster|meridian|content|[a-z]+-data)\.js$/.test(name)?data.library:data.website, name);
   const assets = name => urls(data.assets, name);
   async function first(paths, fetcher) {
     for (const url of paths) {
@@ -9,20 +10,25 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
     }
     throw Error('全部线路读取失败 ' + paths[0].split('/').pop());
   }
+  let route=mirrors[0];
   const page = await first(site('index.html'), async url => {
     const source = await read(url);
     if (!source.includes('id="experience"')) throw Error('网页内容不完整');
+    route=mirrors.find(base=>url.startsWith(base))||route;
     return source;
   });
   const files = [...page.matchAll(/<script src="([\w./-]+\.js)"><\/script>|<link rel="stylesheet" href="([\w./-]+\.css)">/g)];
   let count = 0;
+  host.querySelectorAll('.skipIntro').forEach(el=>el.remove());const skip=document.createElement('button');skip.className='skipIntro';skip.textContent='跳过开场';skip.style.margin='1em';status.after(skip);let fast=!!host.dataset.skip;skip.hidden=fast;
+  skip.onclick=()=>{fast=true;host.dataset.skip='yes';skip.hidden=true;status.textContent='优先载入卷首…'};
   const parts = await Promise.all(files.map(async ([tag, script, style]) => {
     const body = await first(site(script || style), async url => {
       const text = await read(url, 18000);
       if (!text.trim() || /^\s*</.test(text)) throw Error('文件内容不完整');
       return text;
     });
-    status.textContent = '展开画卷　' + ++count + ' / ' + files.length;
+    status.textContent = '读入卷册　' + ++count + ' / ' + files.length;
+    host.style.setProperty('--p',24+Math.round(49*count/files.length)+'%');
     return {tag, body, script};
   }));
 
@@ -32,6 +38,7 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   for (const match of page.matchAll(/<link rel="preload" as="image" href="([\w./-]+)"/g)) paths.add(match[1]);
   const resolved = new Map();
   await Promise.all([...paths].map(async path => {
+    
     const selected = await first(assets(path), async url => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 14000);
@@ -42,9 +49,11 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
       } finally { clearTimeout(timeout); }
     });
     resolved.set(path, selected);
+    host.style.setProperty('--p',73+Math.round(27*resolved.size/paths.size)+'%');status.textContent='调入笔墨　'+resolved.size+' / '+paths.size;
   }));
+  const preferredAssets=mirrors.findIndex(h=>route===h);
   const rewrite = text => text.replace(/(["'(])((?:fonts|art|sound)\/[\w.-]*)/g,
-    (_, prefix, path) => prefix + (resolved.get(path) || assets(path)[0]));
+    (_, prefix, path) => prefix + (resolved.get(path) || assets(path)[preferredAssets]));
   const scriptTag = body => '<script>' + body.replace(/<\/script/gi, '<\\/script') + '</script>';
   let html = rewrite(page);
   for (const {tag, body, script} of parts) {
@@ -52,19 +61,22 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
       'window.jhPortrait(id, small)');
     html = html.replace(tag, () => script ? scriptTag(source) : '<style>' + source + '</style>');
   }
-  function attach(mirrors, portraits) {
+  function attach(mirrors, portraits, gallery, library) {
+    window.jhMedia={gallery:mirrors.map(base=>base+gallery+'/'),library:mirrors.map(base=>base+library+'/')};
     window.jhPortrait = (id, small) => mirrors[0] + portraits[id] + '/portraits/' + (small ? 's' : '') + id + '.webp';
-    const retry = element => {
+    const retry = window.jhRetry = element => {
       const index = mirrors.findIndex(base => element.src.startsWith(base));
       if (index < 0 || index + 1 === mirrors.length) return;
+      
       element.src = mirrors[index + 1] + element.src.slice(mirrors[index].length);
       if (element instanceof HTMLAudioElement && element.dataset.playing) element.play().catch(() => {});
+      return true;
     };
     window.addEventListener('play', event => { if (event.target instanceof HTMLAudioElement) event.target.dataset.playing = '1'; }, true);
     window.addEventListener('pause', event => { if (event.target instanceof HTMLAudioElement) delete event.target.dataset.playing; }, true);
     window.addEventListener('error', event => {
       const el = event.target;
-      if (el instanceof HTMLImageElement || el instanceof HTMLAudioElement) retry(el);
+      if ((el instanceof HTMLImageElement || el instanceof HTMLAudioElement)&&retry(el))event.stopImmediatePropagation();
     }, true);
     window.jhEffect = source => {
       const audio = new Audio(source);
@@ -73,7 +85,8 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
       return audio;
     };
   }
-  const bootstrap = '(' + attach.toString() + ')(' + JSON.stringify(mirrors) + ',' + JSON.stringify(data.portraits) + ');';
+  const preferred=[route,...mirrors.filter(h=>h!==route)];
+  const bootstrap = '(' + attach.toString() + ')(' + JSON.stringify(preferred) + ',' + [data.portraits,data.gallery,data.library].map(item=>JSON.stringify(item)).join(',') + ');';
   html = html.replace('new Audio(', 'window.jhEffect(')
     .replace('<body>', () => '<body>' + scriptTag(bootstrap))
     .replace('</body>', () => scriptTag('if (document.querySelector("main").childElementCount) parent.postMessage("jianghu:ready", "*")') + '</body>');
@@ -99,7 +112,8 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
       frame.remove();
       reject(Error('浏览器未能启动页面'));
     }, 15000);
-    frame.srcdoc = html;
+    if (fast) html=html.replace('<div id="awakening">','<div id="awakening" hidden style="display:none">');
+    skip.remove();frame.srcdoc = html;
     host.append(frame);
   });
 };
