@@ -687,7 +687,7 @@
     let content;
     if (!started) {
       content = `<div class="lf-landing"><div class="lf-welcome"><img src="art/bird.webp" alt=""><h2>以何身份入江湖？</h2>${draft.event ? button('events', eventLabel(currentEvent()), 'lf-event-link') : ''}
-        <div class="lf-doors">${button('create', '<b>自创人物</b><small>从你的名字写起</small>')}${button('pickPlayer', '<b>扮演群侠</b><small>接过一段熟悉的人生</small>')}${button('addCompanion','<b>创建同伴</b><small>相识、同行，或为敌手</small>')}</div>
+        <div class="lf-doors">${button('create', '<img class="lf-door-art" alt="" draggable="false" src="'+pic('traveler')+'"><b>自创人物</b><small>从你的名字写起</small>')}${button('pickPlayer', '<img class="lf-door-art" alt="" draggable="false" src="'+photo('0728')+'"><b>扮演群侠</b><small>接过一段熟悉的人生</small>')}${button('addCompanion','<img class="lf-door-art" alt="" draggable="false" src="'+photo('0615')+'"><b>创建同伴</b><small>相识、同行，或为敌手</small>')}</div>
         ${draft.player.id || draft.key || draft.companions.length || Object.keys(draft.player.data).length ? button('resume', '续写 · ' + esc(displayName(draft.player)), 'lf-red') : ''}</div></div>`;
     } else {
       const visible = editing < 0 ? tabs : tabs.slice(0, 6);
