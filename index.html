@@ -12,7 +12,7 @@ html,body{margin:0;background:#0e171d;color:#ebd8af}#jianghu{display:grid;place-
 const host=document.getElementById('jianghu'), status=host.querySelector('p'), retry=host.querySelector('button');
 const repo='Baishenlili/jianghu-life', key='jianghu-life:stable';
 const mirrors=['cdn','fastly','gcore'].map(x=>'https://'+x+'.jsdelivr.net/gh/'+repo+'@');
-const stable='854cf41bdbf936922f8da460d00441fd38144e28';
+const stable='cf1f325e3e6b17988fd3c3563d2e297f519497ef';
 const pointers=['https://baishenlili.github.io/jianghu-life/current.json','https://raw.githubusercontent.com/'+repo+'/main/current.json',...mirrors.map(m=>m+'main/current.json'),...mirrors.map(m=>m+stable+'/current.json')];
 const sha=x=>/^[0-9a-f]{40}$/.test(x);
 async function read(url,limit=9000){
@@ -27,7 +27,7 @@ async function start(){
  for(const url of [...pointers,null]){
   try{
    const data=JSON.parse(url?await read(url,4500):saved);
-   if(!data||!Number.isInteger(data.version)||data.version<4||!sha(data.website)||!sha(data.assets)||!Object.values(data.portraits).every(sha))continue;
+   if(!data||!Number.isInteger(data.version)||data.version<5||!sha(data.website)||!sha(data.assets)||!Object.values(data.portraits).every(sha))continue;
    const id=JSON.stringify(data);if(tried.has(id))continue;tried.add(id);
    host.style.setProperty('--p','24%');status.textContent='正在展开山河　·　第 '+data.version+' 版';
    for(const base of mirrors){
