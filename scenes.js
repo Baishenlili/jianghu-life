@@ -23,12 +23,32 @@ const two = (i) => String(i).padStart(2, '0'),
   qimg = new Map();
 function preload(src) {
   if (!qimg.has(src)) {
-    let o = new Image();
-    o.onerror = () => window.jhRetry?.(o);
+    const o = new Image();
+    o.onerror = () => { if (!window.jhRetry?.(o)) qimg.delete(src) };
     o.src = src;
     qimg.set(src, o);
+    window.jhWatch?.(o);
   }
   return qimg.get(src);
+}
+function readyImage(src){
+ const image=preload(src);
+ if(image.complete && image.naturalWidth)return Promise.resolve(image);
+ return new Promise((resolve,reject)=>{
+   function done(){cleanup();resolve(image)}
+   function cleanup(){image.removeEventListener('load',done);image.removeEventListener('error',fail);clearTimeout(timer)}
+   function fail(){if(!image.complete)return;cleanup();reject(Error('图片未载入'))}
+   const timer=setTimeout(()=>{cleanup();reject(Error('图片超时'))},22000);
+   image.addEventListener('load',done);image.addEventListener('error',fail);
+ });
+}
+const paintingRequests = new WeakMap();
+function setArtwork(el,src,property='background-image'){
+ const ticket={};paintingRequests.set(el,ticket);
+ const set=u=>el.style.setProperty(property,'url("'+u+'")');
+ if(!window.jhRetry){set(src);return}
+ set(src);
+ readyImage(src).then(img=>{if(paintingRequests.get(el)===ticket&&img.naturalWidth)set(img.src)}).catch(()=>{});
 }
 let volume = 0.6,
   explicitMute = false,

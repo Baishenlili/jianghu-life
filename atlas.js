@@ -135,7 +135,7 @@ window.openAtlas=({clan,place,event,roadsOnly,person,tab=0}={})=>{
  const list=es.filter(e=>!year||String(e.year)===year).sort((a,b)=>Number(b.id===event)-Number(a.id===event));
  return (special?where():'')+`<details class="recFilter"><summary>${year?year+' 年':'全部年份'}　·　${list.length} 则　⌄</summary><div>${key('year:','全部')+years.map(n=>key('year:'+n,n+' 年')).join('')}</div></details>`+pages(list,8,x=>`<div class="recStories">${x.map(e=>listButton('event:'+e.id,eventTitle(e),e.volume+'　·　'+shortDate(e)+'　'+e.id)).join('')}</div>`);
  }
- const bg=who?photo(person):roadsOnly?pic('r'+(area===-1?97:area)):Ink.geo(type,id);
+ const bg=who?photo(person):roadsOnly?pic('world'):Ink.geo(type,id);
  function paint(){const art=roadsOnly&&area!==-1?pic('r'+area):bg;
  d.innerHTML=`<div class="roomTop">${key('close','‹　返回')}<strong>${sect?'门派志':who?'群侠行迹':roadsOnly?'道路与行迹':'山河志'}</strong>${key('safe',JH.safe?'防剧透 · 开':'防剧透 · 关')}</div><div class="recSheet"><div class="recArt"><img alt="" src="${art}"><div><small>${special?(who?'足迹所至':'十九域　／　水陆行程'):places[zone]+'　／　'+obj.kind}</small><h2>${title}</h2>${!special?key('map',sect?'进入门派地图　›':'查看地方图　›'):''}${key('view','赏全图')}</div></div><div class="recRight"><div class="recTabs">${tabs.map((x,i)=>key('tab:'+i,x)).join('')}</div><article>${content()}</article></div></div>`;d.querySelectorAll('.recTabs button')[selected].ariaCurrent='true'}
  d.onclick=e=>{let cmd=e.target.closest('[data-at]')?.dataset.at;if(!cmd)return;let [k,x]=cmd.split(':'),n=Number(x);sfx('jade');

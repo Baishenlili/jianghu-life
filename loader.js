@@ -28,7 +28,7 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   skip.onclick=()=>{fast=true;host.dataset.skip='yes';skip.hidden=true;status.textContent='优先载入卷首…'};
   const parts = await Promise.all(files.map(async ([tag, script, style]) => {
     const body = await first(site(script || style), async url => {
-      const text = await read(url, 18000);
+      const text = await read(url, 10500);
       if (!text.trim() || /^\s*</.test(text)) throw Error('文件内容不完整');
       return text;
     });
@@ -46,13 +46,16 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
     
     const selected = await first(assets(path), async url => {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 14000);
+      const timeout = setTimeout(() => controller.abort(), 9500);
       try {
         const file = await fetch(url, {signal: controller.signal});
-        if (!file.ok || file.headers.get('content-type')?.includes('text/html') || !(await file.blob()).size) throw Error();
+        if (!file.ok || file.headers.get('content-type')?.includes('text/html')) throw Error();
+        const blob=await file.blob();if(!blob.size)throw Error();
+        if(path.startsWith('art/') && window.createImageBitmap){const bitmap=await createImageBitmap(blob);bitmap.close()}
+        if(path.startsWith('fonts/') && await blob.slice(0,4).text()!=='wOF2')throw Error();
         return url;
       } finally { clearTimeout(timeout); }
-    });
+    }).catch(()=>assets(path)[0]);
     resolved.set(path, selected);
     host.style.setProperty('--p',73+Math.round(27*resolved.size/paths.size)+'%');status.textContent='调入笔墨　'+resolved.size+' / '+paths.size;
   }));
@@ -68,15 +71,49 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   }
   function attach(mirrors, portraits, gallery, library, artwork, baseArt) {
     window.jhArt=name=>{const path='art/'+name+'.webp';return mirrors[0]+(artwork[path]||baseArt)+'/'+path};
-    window.jhEditionVersion=3;
+    window.jhEditionVersion=4;
     window.jhMedia={gallery:mirrors.map(base=>base+gallery+'/'),library:mirrors.map(base=>base+library+'/')};
     window.jhPortrait = (id, small) => mirrors[0] + portraits[id] + '/portraits/' + (small ? 's' : '') + id + '.webp';
+    const timers=new WeakMap(), failed=new Set();
+    const clear=el=>{clearTimeout(timers.get(el));timers.delete(el)};
+    const watch=window.jhWatch=el=>{
+      clear(el);
+      if(!(el instanceof HTMLImageElement)||el.complete||el.loading==='lazy'||!mirrors.some(m=>el.src.startsWith(m)))return;
+      const url=el.src;
+      timers.set(el,setTimeout(()=>{if(!el.complete&&el.src===url&&(el.isConnected||el.onerror)) retry(el)},7900));
+    };
+    function refresh(){
+      for(const el of failed)if(!el.isConnected||el.naturalWidth)failed.delete(el);
+      const layer=document.querySelector('dialog[open]:last-of-type')||[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;
+      let prompt=document.getElementById('jhRecover');
+      if(!failed.size){prompt?.remove();return}
+      if(!prompt){prompt=document.createElement('button');prompt.id='jhRecover';prompt.type='button';prompt.style.cssText='position:fixed;z-index:2147483646;bottom:max(16px,env(safe-area-inset-bottom));right:14px;font:15px/1.6 serif;padding:9px 18px;border:1px solid #cea168;color:#fae3bb;background:#451b17;cursor:pointer';prompt.onclick=recover}
+      const label=failed.size+' 幅图未载入 · 点击重试';if(prompt.textContent!==label)prompt.textContent=label;if(prompt.parentElement!==layer)layer.append(prompt);
+    }
+    function recover(){
+      for(const im of failed){if(!im.isConnected)continue;const base=mirrors.find(m=>im.src.startsWith(m));if(base){im.src=mirrors[0]+im.src.slice(base.length);watch(im)}}failed.clear();refresh()
+    }
+    window.addEventListener('online',recover);
+    window.addEventListener('load',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;clear(im);if(failed.delete(im))refresh();
+      const section=im.closest('.ink');if(section&&im.matches('.hjBoard>img,.iPicture>img'))section.style.setProperty('--view','url("'+im.src+'")');
+    },true);
+    const observer=new MutationObserver(changes=>{
+      let removed=false;
+      for(const item of changes){
+        if(item.type==='attributes'){watch(item.target);continue}
+        if(item.removedNodes.length)removed=true;
+        for(const el of item.addedNodes)if(el.nodeType===1){if(el.tagName==='IMG')watch(el);else el.querySelectorAll('img').forEach(watch)}
+      }
+      if(removed&&failed.size)refresh();
+    });observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
     const retry = window.jhRetry = element => {
       const index = mirrors.findIndex(base => element.src.startsWith(base));
-      if (index < 0 || index + 1 === mirrors.length) return;
+      if(index<0)return false;
+      clear(element);
+      if(index+1===mirrors.length){if(element instanceof HTMLImageElement&&element.isConnected&&!failed.has(element)){failed.add(element);refresh()}return false}
       
       element.src = mirrors[index + 1] + element.src.slice(mirrors[index].length);
-      if (element instanceof HTMLAudioElement && element.dataset.playing) element.play().catch(() => {});
+      watch(element);if (element instanceof HTMLAudioElement && element.dataset.playing) element.play().catch(() => {});
       return true;
     };
     window.addEventListener('play', event => { if (event.target instanceof HTMLAudioElement) event.target.dataset.playing = '1'; }, true);

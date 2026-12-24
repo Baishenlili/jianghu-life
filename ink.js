@@ -28,9 +28,12 @@ window.Ink=(()=>{
  const saved=new Set(stored.filter(get));
  const modal=(cls,title)=>{const d=document.createElement('dialog');d.className='inkPopup '+cls;d.ariaLabel=title;document.body.append(d);d.onclose=()=>d.remove();d.onkeydown=e=>e.stopPropagation();d.showModal();return d};
  function picture(r){if(!r)return pic('vault');if(r.key?.startsWith('who:'))return photo(r.key.slice(4));if(['arts','weapon','treasure'].includes(r.type))return artOf(r);
-  if(r.type==='clan')return pic(T.points[r.id]?'c'+r.id:'r'+r.region);
-  const own=clans.find(g=>T.points[g.id]&&g.anchor===r.id);
-  return pic(townArt[r.id]||(own?'c'+own.id:'r'+r.region))}
+  if(r.detailArt)return pic(r.detailArt);
+  if(r.type==='clan')return Number.isInteger(r.art)?J.art('clan',r.art):pic('vg'+r.id);
+  const region=A.regions.indexOf(r.id);
+  if(region!==-1)return J.art('region',region);
+  return Number.isInteger(r.art)?J.art('landmark',r.art):pic('vp'+r.id)}
+ const boardFor=id=>pic((T.points[id]?'c':'vm')+id);
  function catalogue(list,select,title='藏品目录'){
   const d=modal('inkIndex tgLibrary',title);
   const groups=Array.from(new Set(list.map(x=>x.room).filter(Number.isInteger)));
@@ -88,7 +91,7 @@ window.Ink=(()=>{
     else if(view==='vault'){open(items[step>0?0:5][0])}else if(view==='region'&&state.pages>1){state.p=(state.p+step+state.pages)%state.pages;paint()}};
   const ctl={back,turn:navi,paint:()=>{for(const s of [...stack,state])s.reveal=false;paint()}};if(!portal){current?.release?.();ctl.release=()=>cleanup?.();current=ctl;}
   function frame(body,cls='',bg='vault'){
-   cleanup?.();cleanup=null;const old=root.querySelector('.iScene');const last=old&&getComputedStyle(old).backgroundImage;document.querySelector('.iToast')?.remove();root.className='ink '+cls;root.style.setProperty('--view','url("'+(bg.includes('/')||bg.startsWith('blob:')?bg:pic(bg))+'")');
+   cleanup?.();cleanup=null;const old=root.querySelector('.iScene');const last=old&&getComputedStyle(old).backgroundImage;document.querySelector('.iToast')?.remove();root.className='ink '+cls;setArtwork(root,bg.includes('/')||bg.startsWith('blob:')?bg:pic(bg),'--view');
    root.innerHTML=`<div class="iScene"></div><div class="iBody">${body}</div>${portal?b('exit',(opts.field?'返回创角':'返回上页')+'　×','iClose'):''}`;
    if(last&&lastArt!==bg&&!reduce.matches){
      const fade=document.createElement('div');fade.className='iDeparture';fade.style.backgroundImage=last;root.prepend(fade);
@@ -102,7 +105,7 @@ window.Ink=(()=>{
     const hover=document.createElement('div');hover.className='iStudy';bg.after(hover);
     let delayed;
     function focus(i){clearTimeout(delayed);delayed=setTimeout(()=>{
-      if(!hover.isConnected)return;if(i>=0)hover.style.backgroundImage='url('+pic(images[i])+')';
+      if(!hover.isConnected)return;if(i>=0)setArtwork(hover,pic(images[i]));
       hover.classList.toggle('open',i>=0);
       root.querySelector('.iTitle p').textContent=captions[i]||'一剑，一卷，一段故人旧事。';
     },130)}
@@ -120,7 +123,8 @@ window.Ink=(()=>{
    const note=r.book?`<div class="iNote"><span>出典</span>《${esc(r.book)}》</div>`:'';
    const paragraph=!leaf?'<p>'+esc(r.hook||r.intro)+'</p>'+note:J.safe&&!state.reveal?`<p>下页涉及人物经历与剧情。</p>${b('unveil','单独揭晓本篇　›','iUnderline')}`:leaf===1?(isSite?r.more.map(([t,p])=>`<h3>${esc(t)}</h3><p>${esc(p)}</p>`).join(''):`<p>${esc(r.about)}</p><p>${esc(r.extra)}</p>`):`<div class="iChips">${related.map(x=>b('hero:'+x.id,x.name)).join('')}${[...near,...linked].map(x=>b(x.key,esc(x.name))).join('')}${r.book?b('story','《'+esc(r.book)+'》'):b('details','地方志与沿革')}</div>`;
    const tabs=parts.map((l,i)=>b('leaf:'+i,l,i===leaf?'on':'')).join('');
-   frame(`<div class="iTrail">${portal&&!stack.length?'':b('back',svg('prev')+(family.length>5?'上一级':family))}${b('catalog',svg('list')+'目录')}${b('mine','收藏册')}</div><div class="iSpread"><section><div class="iDesc">${gold(isSite?meta:books[r.room]+'　／　'+meta)}<h2 class="${r.name.length>=6?'long':''}">${esc(r.name)}</h2><div class="iTabs">${tabs}</div><article>${paragraph}</article></div><div class="iTools">${b('assign',opts.field?(valid(opts.field,r)?'选为'+opts.field:'筛选可用条目'):'写入名帖','iSeal')}${isSite?(isPlace?(nearby(r.id)||b('district:'+r.region,'所在地域','iUnderline')):b('sect:'+r.id,'门派地图','hjAccent'))+b('details',isPlace?'道路':'渊源','iUnderline'):''}<div class="iRibbon"></div></div></section><button class="iPicture" data-ink="zoom"><img src="${src}" alt="${esc(r.name)}"><span>${svg('enlarge')} 原画</span></button></div><div class="iPages">${b('prev',svg('prev')+'上一页')}<span>${String(list.findIndex(x=>x.key===r.key)+1).padStart(2,'0')}　/　${list.length}</span>${b('next','下一页'+svg('next'))}</div>`,'iRecord',src);
+   frame(`<div class="iTrail">${portal&&!stack.length?'':b('back',svg('prev')+(family.length>5?'上一级':family))}${b('catalog',svg('list')+'目录')}${b('mine','收藏册')}</div><div class="iSpread"><section><div class="iDesc">${gold(isSite?meta:books[r.room]+'　／　'+meta)}<h2 class="${r.name.length>=6?'long':''}">${esc(r.name)}</h2><div class="iTabs">${tabs}</div><article>${paragraph}</article></div><div class="iTools">${b('assign',opts.field?(valid(opts.field,r)?'选为'+opts.field:'筛选可用条目'):'写入名帖','iSeal')}${isSite?(isPlace?(nearby(r.id)||b('district:'+r.region,'所在地域','iUnderline')):b('sect:'+r.id,'门派地图','hjAccent'))+b('details',isPlace?'道路':'渊源','iUnderline'):''}<div class="iRibbon"></div></div></section><button class="iPicture" data-ink="zoom"><img src="${src}" alt="${esc(r.name)}"><span>${svg('enlarge')} ${isSite?'赏全图':'原画'}</span></button></div><div class="iPages">${b('prev',svg('prev')+'上一页')}<span>${String(list.findIndex(x=>x.key===r.key)+1).padStart(2,'0')}　/　${list.length}</span>${b('next','下一页'+svg('next'))}</div>`,'iRecord',src);
+   if(r.point){const target=root.querySelector('.iPicture img');target.style.transformOrigin=r.point.map(x=>x+'%').join(' ');target.style.transform='scale(1.65)';target.closest('button').querySelector('span').textContent='看全图　↗'}
    drawRibbon(root.querySelector('.iRibbon'),saved.size,saved.has(r.key),on=>{if(on)saved.add(r.key);else saved.delete(r.key);try{localStorage.setItem('jh-ink-books',JSON.stringify([...saved]))}catch{}return saved.size});
   }
 
@@ -130,8 +134,8 @@ window.Ink=(()=>{
   function siteCard(n){
     const g=clans[state.id],a=places[g.anchor],v=T.points[g.id][n];
     const d=modal('hjDetail',v[0]);
-    d.innerHTML=`<section><figure><img src="${picture(g)}" alt="${g.name}" style="transform-origin:${v[1]}% ${v[2]}%"></figure><div>${gold(a.name+'　/　'+g.name)}<h2>${v[0]}</h2><p>${v[3]}</p><footer>${b('back','返回舆图')+b('full','看全图　↗')+b('next','下一处　›')}</footer></div></section>`;
-    d.onclick=e=>{let k=e.target.closest('[data-ink]')?.dataset.ink;if(!k&&e.target!==d)return;d.close();if(k==='next')siteCard((n+1)%T.points[g.id].length);if(k==='full')zoom(picture(g),g.name)}
+    d.innerHTML=`<section><figure><img src="${boardFor(g.id)}" alt="${g.name}" style="transform-origin:${v[1]}% ${v[2]}%"></figure><div>${gold(a.name+'　/　'+g.name)}<h2>${v[0]}</h2><p>${v[3]}</p><footer>${b('back','返回舆图')+b('full','看全图　↗')+b('next','下一处　›')}</footer></div></section>`;
+    d.onclick=e=>{let k=e.target.closest('[data-ink]')?.dataset.ink;if(!k&&e.target!==d)return;d.close();if(k==='next')siteCard((n+1)%T.points[g.id].length);if(k==='full')zoom(boardFor(g.id),g.name)}
   }
   function map(){
    let {view,realm,id}=state,title='天下舆图',hint='天下六境　·　山河十九域',bg='world',pins=[],more='',note='';
@@ -167,7 +171,7 @@ window.Ink=(()=>{
     pins=town[id].map(([t,x,y,k],i)=>[t,x,y,k?'place:'+k:'site:'+i]);more=b('place:'+id,'地方志')+nearby(id)+b('settle',opts.field==='所属势力'?'选择门派':'选定此地','hjAccent');
    }
    if(isSect){
-    const place=places[g.anchor],detail=T.points[id];title=g.name;hint=places[g.region].name+'　／　'+(detail?'门庭图':'行迹图');bg=detail?'c'+id:'r'+g.region;
+    const place=places[g.anchor],detail=T.points[id];title=g.name;hint=places[g.region].name+'　／　'+(detail?'门庭图':'行迹图');bg=detail?'c'+id:'vm'+id;
     const tag=g.id===4?'暂驻':g.primary&&place.id!==g.region?'驻地':place.id===g.region?'所在地域':'活动地';
     note=tag+'　'+place.name;
     if(detail)pins=detail.map(([t,x,y],i)=>[t,x,y,'inspect:'+i]);
@@ -244,7 +248,7 @@ window.Ink=(()=>{
     case 'region':return enter({view:'region',id:n,realm:state.realm,p:0});
     case 'layer':state.clans=!state.clans;state.p=0;return paint();
     case 'town':return enter({view:'town',id:n});
-    case 'site':{const x=places[state.id],name=town[state.id][n][0];return open({...x,name:x.name+'·'+name,intro:x.intro})}
+    case 'site':{const x=places[state.id],name=town[state.id][n][0];return open({...x,name:x.name+'·'+name,intro:x.intro,detailArt:townArt[x.id],point:town[x.id][n].slice(1,3)})}
     case 'hero':return showPerson(v);
     case 'story':return showStories({book:r.book});
     case 'details':return openAtlas({[r.type]:r.id});
@@ -282,5 +286,5 @@ window.Ink=(()=>{
   let start;d.ontouchstart=e=>start=e.touches[0];d.ontouchend=e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.7)turn(dx<0?1:-1);start=null};paint()
  }
 
- return {findFolio:cb=>catalogue(clans,x=>cb(x.id),'查找门派挂轴'),geo:(type,i)=>picture(type==='clan'?clans[i]:places[i]),thumbnail:(name,type)=>{const val=String(name||'').split('、').at(-1).trim();const r=val&&all.find(s=>s.name===val&&(!type||(type==='gear'?['weapon','treasure'].includes(s.type):s.type===type)));if(r)return picture(r);const actor=val&&ROSTER.find(p=>p.name===val);return actor?photo(actor.id):null},ranks,mount,turn:dir=>current?.turn(dir),back:()=>current?.back(),record,index,pick,item:record};
+ return {boardFor,findFolio:cb=>catalogue(clans,x=>cb(x.id),'查找门派挂轴'),geo:(type,i)=>picture(type==='clan'?clans[i]:places[i]),thumbnail:(name,type)=>{const val=String(name||'').split('、').at(-1).trim();const r=val&&all.find(s=>s.name===val&&(!type||(type==='gear'?['weapon','treasure'].includes(s.type):s.type===type)));if(r)return picture(r);const actor=val&&ROSTER.find(p=>p.name===val);return actor?photo(actor.id):null},ranks,mount,turn:dir=>current?.turn(dir),back:()=>current?.back(),record,index,pick,item:record};
 })();

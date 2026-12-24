@@ -11,7 +11,7 @@
     parts = unique(all.map((e) => e.volume)),
     pages = unique(all.map((e) => e.page));
   J.byHero = Object.fromEntries(ROSTER.map((p) => [p.id, all.filter((e) => e.people.includes(p.id))]));
-  J.art = (g, i) => g==='relic'?Ink.thumbnail((i<70?J.martial.weapon[i]:J.martial.treasure[i-70])?.name,'gear'):g==='art'?Ink.thumbnail(J.martial.arts[i]?.name,'arts'):g==='region'?pic('r'+J.atlas.regions[i]):g==='landmark'?Ink.geo('place',J.atlas.locations.findIndex(x=>x.art===i)):g==='clan'?Ink.geo('clan',J.atlas.groups.findIndex(x=>x.art===i)): (window.jhMedia?.gallery?.[0] || '') + 'gallery/' + g + '-' + i + '.webp';
+  J.art = (g, i) => g==='relic'?Ink.thumbnail((i<70?J.martial.weapon[i]:J.martial.treasure[i-70])?.name,'gear'):g==='art'?Ink.thumbnail(J.martial.arts[i]?.name,'arts'): (window.jhMedia?.gallery?.[0] || '') + 'gallery/' + g + '-' + i + '.webp';
   J.storyPages = {};
   const esc = (s) =>
     String(s ?? '').replace(
@@ -61,14 +61,11 @@
       .join('')}</div>`;
   const artOf = (e) => {
     if (e.frame >= 0) return J.art('story', e.frame);
-    let pl = (J.eventPlaces[e.id] || []).map((n) => J.places.indexOf(n)).find((i) => i >= 0),
-      loc = J.atlas.locations[pl];
-    if (!loc) return pic('valley');
-    if (Number.isInteger(loc.art)) return J.art('landmark', loc.art);
-    let num = J.atlas.locations
-      .filter((v, i) => v.region === i)
-      .findIndex((v) => v === J.atlas.locations[loc.region]);
-    return num < 0 ? pic('valley') : J.art('region', num);
+    const hits = (J.eventPlaces[e.id] || []).map(n => J.places.indexOf(n)).filter(i => i >= 0);
+    const place = hits.find(i => !J.atlas.regions.includes(i)) ?? hits[0];
+    if (place != null) return Ink.geo('place', place);
+    const book = bookList.find(([name]) => name === e.book);
+    return book ? J.art('landmark', book[1]) : pic('valley');
   };
   const row = (e) =>
     small(
@@ -612,18 +609,18 @@
     let n = 0;
     const jobs = [
       ...['bird', 'title', 'peak', 'p1057', 'line', ...({ '#martial':['vault','dugu'], '#lands':['world','atlas'], '#life':['traveler','valley'], '#forge':['dugu','absorb','footwork'] }[location.hash]||[]), ...leads.map((x) => 't' + x[0])].map((x) =>
-        preload(pic(x)).decode(),
+        readyImage(pic(x)),
       ),
       ...['Song', 'Brush'].map((x) => document.fonts.load('24px ' + x)),
     ];
-    const progress = () => {
+    let failed = 0; const progress = () => {
       let v = Math.round((++n / jobs.length) * 100);
       el.style.setProperty('--progress', v + '%');
       el.querySelector('[role=status]').textContent =
         (v < 40 ? '云开山色' : v < 80 ? '群侠入画' : '剑映山河') + '　' + v + '%';
     };
-    Promise.all(jobs.map((t) => t.then(progress, progress))).then(() => {
-      el.classList.add('ready');
+    Promise.all(jobs.map((t) => t.then(progress, () => {failed++;progress()}))).then(() => {
+      if(failed)el.querySelector('[role=status]').textContent='部分画面暂未载入'; el.classList.add('ready');
       setTimeout(() => el.remove(), reduce.matches ? 0 : 610);
     });
     setTimeout(() => {
