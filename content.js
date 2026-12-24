@@ -7,7 +7,7 @@ const chapters = [
   ['lands', '山河图'],
   ['cast', '群侠谱'],
   ['clans', '门派录'],
-  ['martial', '武道阁'],
+  ['martial', '藏宝阁'],
 ];
 const leads = [
   ['1057', 'peak'],
