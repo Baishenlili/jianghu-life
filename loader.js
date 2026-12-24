@@ -3,7 +3,12 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   const urls = (revision, name) => mirrors.map(base => base + revision + '/' + name);
   if (![data.gallery,data.library].every(id=>/^[0-9a-f]{40}$/.test(id))) throw Error('版本清单不完整');
   const site = name => urls(/^(?:roster|meridian|content|[a-z]+-data)\.js$/.test(name)?data.library:data.website, name);
-  const assets = name => urls(data.assets, name);
+  const artwork = {};
+  for (const [commit, files] of Object.entries(data.artPacks)) {
+    if (!/^[0-9a-f]{40}$/.test(commit)) throw Error('画册版本不完整');
+    for (const file of files) artwork['art/'+file+'.webp']=commit;
+  }
+  const assets = name => urls(artwork[name] || data.assets, name);
   async function first(paths, fetcher) {
     for (const url of paths) {
       try { return await fetcher(url); } catch {}
@@ -57,11 +62,13 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   const scriptTag = body => '<script>' + body.replace(/<\/script/gi, '<\\/script') + '</script>';
   let html = rewrite(page);
   for (const {tag, body, script} of parts) {
-    const source = rewrite(body).replace(/'portraits\/'\s*\+\s*\(small \? 's' : ''\)\s*\+\s*id\s*\+\s*'\.webp'/g,
+    const source = rewrite(body.replace("'art/' + name + '.webp'", "window.jhArt(name)")).replace(/'portraits\/'\s*\+\s*\(small \? 's' : ''\)\s*\+\s*id\s*\+\s*'\.webp'/g,
       'window.jhPortrait(id, small)');
     html = html.replace(tag, () => script ? scriptTag(source) : '<style>' + source + '</style>');
   }
-  function attach(mirrors, portraits, gallery, library) {
+  function attach(mirrors, portraits, gallery, library, artwork, baseArt) {
+    window.jhArt=name=>{const path='art/'+name+'.webp';return mirrors[0]+(artwork[path]||baseArt)+'/'+path};
+    window.jhEditionVersion=3;
     window.jhMedia={gallery:mirrors.map(base=>base+gallery+'/'),library:mirrors.map(base=>base+library+'/')};
     window.jhPortrait = (id, small) => mirrors[0] + portraits[id] + '/portraits/' + (small ? 's' : '') + id + '.webp';
     const retry = window.jhRetry = element => {
@@ -86,12 +93,12 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
     };
   }
   const preferred=[route,...mirrors.filter(h=>h!==route)];
-  const bootstrap = '(' + attach.toString() + ')(' + JSON.stringify(preferred) + ',' + [data.portraits,data.gallery,data.library].map(item=>JSON.stringify(item)).join(',') + ');';
+  const bootstrap = '(' + attach.toString() + ')(' + JSON.stringify(preferred) + ',' + [data.portraits,data.gallery,data.library,artwork,data.assets].map(item=>JSON.stringify(item)).join(',') + ');';
   html = html.replace('new Audio(', 'window.jhEffect(')
     .replace('<body>', () => '<body>' + scriptTag(bootstrap))
     .replace('</body>', () => scriptTag('if (document.querySelector("main").childElementCount) parent.postMessage("jianghu:ready", "*")') + '</body>');
   const frame = document.createElement('iframe');
-  frame.title = '江湖一生 · 山水无框';
+  frame.title = '江湖一生 · 山河绘卷';
   frame.allow = 'fullscreen; autoplay; clipboard-write';
   frame.style.visibility = 'hidden';
   await new Promise((resolve, reject) => {

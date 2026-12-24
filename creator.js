@@ -431,7 +431,8 @@
     const field = find('#lf-copy');
     if (!field) return;
     if (field !== document.activeElement) field.value = draft.custom || creationText();
-    find('#lf-name').textContent = displayName(draft.player);
+    find('#lf-name').textContent = displayName(draft.player); if(find('#inkName'))find('#inkName').textContent=displayName(active());
+    const summary=find('#tgSummary');if(summary){let actor=active();const a=['出生地','所属势力','主修心法','随手'].filter(k=>actor.data[k]);summary.innerHTML=a.map(k=>button('tab:'+(k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}
     find('[data-life="resetText"]').hidden = !draft.custom;
     find('[data-life="oldText"]').hidden = !previousCustom;
     const warning = find('#lf-ages');
@@ -501,80 +502,81 @@
     `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" height="11" width="14" rx="2"/><path d="M8 10V7a4 4 0 018 0v${locked ? 3 : 0}M12 14v3"/></svg>`;
   const rollIcon =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0114-3l2 3m0-6v6h-6M20 14a8 8 0 01-14 3l-2-3m0 6v-6h6"/></svg>';
-  function control(key) {
-    const p = active(),
-      v = esc(
-        p.data[key] ||
-          (p.id && key === '实岁' && Number(ageAt(p, currentEvent())) >= 0 ? ageAt(p, currentEvent()) : ''),
-      );
-    const canRoll = choices[key] || attrs.includes(key);
-    const locked = p.locks.includes(key);
-    const fixed = p.id && !p.change && !fieldGroups[relation].includes(key);
-    const id = 'lf-' + key;
-    const label = key === '情感' ? '对我的情感' : key;
-    const tools =
-      (canRoll || key === '境界') && !fixed
-        ? button(
-            'lock:' + key,
-            lockIcon(locked),
-            locked ? 'lf-locked' : '',
-            `aria-label="${locked ? '解锁' : '锁定'}${label}" aria-pressed="${locked}"`,
-          ) +
-          (canRoll
-            ? button('roll:' + key, rollIcon, '', `aria-label="重抽${label}" ${locked ? 'disabled' : ''}`)
-            : '')
-        : '';
-    const attrsFor = `id="${id}" data-field="${key}" ${fixed ? 'disabled' : ''}`;
-    const options = valuesFor(key);
-    const multi = long.has(key) && !options.length;
-    const hint =
-      key === '生辰'
-        ? '江湖历 146 年 10 月 3 日'
-        : key === '姓名'
-          ? '输入姓名'
-          : fixed
-            ? '按开局时点带入'
-            : '由江湖推演';
-    const choicesList = options.length
-      ? `<datalist id="${id}list">${options.map((s) => `<option value="${esc(s)}"></option>`).join('')}</datalist>`
-      : '';
-    let input;
-    if (['境界', '是否同行', '已成重数'].includes(key)) {
-      const list =
-        key === '境界'
-          ? ranks
-          : key === '已成重数'
-            ? Array.from({ length: 12 }, (_, i) => `${i + 1}重`)
-            : options;
-      input = `<select ${attrsFor}><option value="">${hint}</option>${list.map((value, i) => `<option ${v === value ? 'selected' : ''} value="${esc(value)}">${key === '境界' && i ? '第' + i + '关 · ' : ''}${esc(value)}</option>`).join('')}</select>`;
-    } else if (attrs.includes(key))
-      input = `<input ${attrsFor} type="number" min="10" max="20" placeholder="10" value="${v}">`;
-    else if (multi) input = `<textarea ${attrsFor} placeholder="${hint}" rows="2">${v}</textarea>`;
-    else
-      input = `<input ${attrsFor} placeholder="${hint}" value="${v}" ${options.length ? `list="${id}list"` : ''}>${choicesList}`;
-    const tags =
-      key === '性格' && !fixed
-        ? `<div class="lf-chips">${['重诺', '机敏', '洒脱', '孤傲', '温厚', '沉默'].map((tag) => button('trait:' + tag, tag)).join('')}</div>`
-        : '';
-    return `<div class="lf-field ${multi ? 'lf-wide' : ''}"><div><label for="${id}">${label}</label>${tools}</div>${input}${tags}<small class="lf-tip">${esc(rankHint(key))}</small></div>`;
+  const TG=window.TianGong;
+  const atlasKeys=['出生地','住所','籍贯','当前地点','当前所在'];
+  const portals={
+    出生地:['map','river'],住所:['map','guo'],籍贯:['map','city'],当前地点:['map','world'],当前所在:['map','world'],所属势力:['clan','wudang'],师承:['man','p0615'],
+    主修心法:['yin','absorb'],外功与熟练度:['scroll','dugu'],技艺与轻功:['wing','footwork'],秘籍:['scroll','dugu'],随手:['sword','weapon'],背负:['sword','iron'],兵器与宝物:['jade','wheels'],里衣:['armor','armor'],外衫:['armor','armor'],披挂:['armor','armor'],佩饰:['jade','ring'],行囊与产业:['jade','vault'],手腕:['jade','ring']
+  };
+  const cap=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+  const numeric=(p,k)=>cap(Math.round(Number(p.data[k])||10),10,20);
+  const hintFor=k=>['姓名','生辰','性别','实岁'].includes(k)?({姓名:'写下姓名',生辰:'江湖历 146 年 10 月 3 日',性别:'选择或填写',实岁:'年岁几何'})[k]:'由江湖推演';
+  function control(key){
+    const p=active(),v=esc(p.data[key]||(p.id&&key==='实岁'&&Number(ageAt(p,currentEvent()))>=0?ageAt(p,currentEvent()):''));
+    const fixed=p.id&&!p.change&&!fieldGroups[relation].includes(key),locked=p.locks.includes(key),stat=attrs.includes(key);
+    const id='lf-'+key,label=key==='情感'?'对我的情感':key;
+    const route=portals[key]?(atlasKeys.includes(key)?'山河图':key==='所属势力'?'门派录':key==='师承'?'群侠谱':'藏宝阁'):'';
+    const canRoll=!!choices[key]||stat;
+    const tools=(canRoll||key==='境界')&&!fixed?button('lock:'+key,lockIcon(locked),locked?'lf-locked':'',`aria-label="${locked?'解锁':'锁定'}${label}" title="随机时${locked?'解锁':'锁定'}${label}" aria-pressed="${locked}"`)+(canRoll?button('roll:'+key,rollIcon,'',`aria-label="重抽${label}" title="重抽${label}" ${locked?'disabled':''}`):''):'';
+    const attrsFor=`id="${id}" data-field="${key}" autocomplete="off" aria-label="${label}" ${fixed?'disabled':''}`;
+    if(stat){
+      const n=numeric(p,key),{left,limit}=stats(p),max=Math.min(limit,n+Math.max(0,left));
+      return `<div class="tgStat" data-stat="${key}"><div class="tgStatTop"><label for="${id}">${key}</label><span>${tools}</span></div>
+      <div class="u018-step" style="--fill:${(n-10)*10}%">
+       ${button('less:'+key,TG.icon('minus'),'mi',`aria-label="减少${key}" aria-disabled="${n<=10}" ${fixed?'disabled':''}`)}
+       <div class="tgDigits"><input type="text" inputmode="numeric" maxlength="2" role="spinbutton" aria-valuemin="10" aria-valuemax="${max}" aria-valuenow="${n}" ${attrsFor} value="${n}">${TG.wheels(n)}</div>
+       ${button('more:'+key,TG.icon('plus'),'pl',`aria-label="增加${key}" aria-disabled="${n>=max}" ${fixed?'disabled':''}`)}
+       </div></div>`;
+    }
+    const hint=fixed?'按开局时点带入':hintFor(key);
+    const foot=`<small class="lf-tip">${esc(rankHint(key))}</small>`;
+    if(route){
+      const [sig,art]=portals[key],img=window.Ink?.thumbnail?.(p.data[key],atlasKeys.includes(key)?'place':key==='所属势力'?'clan':key==='师承'?'who':['主修心法','外功与熟练度','技艺与轻功','秘籍'].includes(key)?'arts':'gear')||pic(art);
+      const edit=button('scribe:'+key,TG.icon('pen'),'tgPen',`title="手写${label}" aria-label="手写${label}" aria-expanded="false"`);
+      return `<div class="lf-field tgRoute" data-route="${key}"><section class="tgTrip">
+       <button type="button" class="tgGate" data-life="browse:${key}" ${fixed?'disabled':''} aria-label="${label} · 前往${route}"><img alt="" src="${img}"><span class="tgMark">${TG.icon(sig)}</span><span class="tgText"><small>${label}</small><b>${v||(fixed?hint:route)}</b></span>${TG.icon('right')}</button>${fixed?'':edit}</section>
+       <section class="tgInk" hidden><textarea ${attrsFor} rows="2" placeholder="手写${label}">${v}</textarea>${button('wipe:'+key,'清空')+button('done:'+key,'收笔')}</section>${foot}</div>`;
+    }
+    const opts=[...new Set(valuesFor(key))],multi=long.has(key),menu=['境界','是否同行','已成重数'].includes(key);
+    const list=key==='境界'?ranks:key==='已成重数'?Array.from({length:12},(_,i)=>i+1+'重'):opts;
+    const preset=!menu&&opts.length&&!fixed?`<button type="button" class="tgPreset" data-presets="${esc(JSON.stringify(opts))}" aria-label="预选${label}" title="预选${label}">${TG.icon('down')}</button>`:'';
+    const type=menu?`<select ${attrsFor}><option value="">${hint}</option>${list.map((x,i)=>`<option value="${esc(x)}" ${v===esc(x)?'selected':''}>${key==='境界'&&i?'第'+i+'关 · ':''}${esc(x)}</option>`).join('')}</select>`:multi?`<textarea class="u025-in" ${attrsFor} rows="2" placeholder="${hint}">${v}</textarea>`:`<input class="u025-in" ${attrsFor} value="${v}" placeholder="${hint}">`;
+    const tags=key==='性格'&&!fixed?`<div class="lf-chips">${['重诺','机敏','洒脱','孤傲','温厚','沉默'].map(tag=>button('trait:'+tag,tag)).join('')}</div>`:'';
+    return `<div class="lf-field u025-f ${multi?'lf-wide':''} ${preset?'hasPreset':''} ${tools?'hasTools':''}"><section class="u025-box">${type}${preset}<span class="u025-line"><i></i><i></i></span><label class="u025-lab" for="${id}">${label}</label>${tools?'<span class="tgActions">'+tools+'</span>':''}</section>${tags}${foot}</div>`;
   }
-  function radar() {
-    const p = active();
-    const point = (i, r) => [105 + Math.sin((i * Math.PI) / 3) * r, 99 - Math.cos((i * Math.PI) / 3) * r];
-    const poly = (fn) => attrs.map((key, i) => point(i, fn(key)).join(',')).join(' ');
-    const toRadius = (k) => Math.min(70, Math.max(0, Number(p.data[k]) || 10) * 3.5);
-    const { left, limit } = stats(p);
-    const invalid = attrs.some(
-      (k) =>
-        p.data[k] &&
-        (!Number.isInteger(Number(p.data[k])) || Number(p.data[k]) < 10 || Number(p.data[k]) > limit),
-    );
-    const msg = invalid
-      ? `各项可填 10 至 ${limit} 的整数`
-      : left < 0
-        ? `已超出 ${-left} 点`
-        : `尚余 ${left} 点，可保留`;
-    return `<svg viewBox="0 0 210 200" role="img" aria-label="六项属性图">${[17, 35, 52, 70].map((r) => `<polygon points="${poly(() => r)}"/>`).join('')}${attrs.map((k, i) => `<line x1="105" y1="99" x2="${point(i, 70)[0]}" y2="${point(i, 70)[1]}"/><text x="${point(i, 90)[0]}" y="${point(i, 90)[1] + 4}">${k}</text>`).join('')}<polygon class="lf-glow" points="${poly(toRadius)}"/></svg><div><h3>六项禀赋</h3><p>${msg}</p><small>初建按所选关数分点。留空交由开局推演。</small></div>`;
+  function radar(){
+    const p=active(),{left,limit}=stats(p);
+    const xy=(a,r)=>[115+Math.sin(a)*r,115-Math.cos(a)*r].map(n=>+n.toFixed(2));
+    const xy6=(i,r)=>xy(i*Math.PI/3,r);
+    const poly=fn=>attrs.map((k,i)=>xy6(i,fn(k)).join(',')).join(' ');
+    const val=k=>(numeric(p,k)-6)*4.8;
+    return `<svg viewBox="0 0 230 230" role="img" aria-label="六项禀赋　${attrs.map(k=>k+numeric(p,k)).join('，')}">
+     <defs><radialGradient id="tgJade"><stop stop-color="#d7f5d0" stop-opacity=".74"/><stop offset="1" stop-color="#46b6a5" stop-opacity=".51"/></radialGradient></defs>
+     <g class="tgOrbit"><circle cx="115" cy="115" r="109"/><circle cx="115" cy="115" r="106" stroke-dasharray="2 5"/>${Array.from({length:72},(_,i)=>`<path transform="rotate(${5*i} 115 115)" d="M115 6v${i%3?3:7}"/>`).join('')}</g>
+     <circle cx="115" cy="115" r="73" stroke-dasharray="1 4"/>
+     ${[17,34,51,68].map(r=>`<polygon points="${poly(()=>r)}"/>`).join('')}
+     ${attrs.map((k,i)=>{let [x,y]=xy6(i,87);return `<path d="M115 115L${xy6(i,68).join(' ')}"/><text x="${x}" y="${y+4}">${k}</text>`}).join('')}
+     <polygon class="tgJade" points="${poly(val)}"/>${attrs.map((k,i)=>{let [x,y]=xy6(i,val(k));return `<circle class="tgDot" cx="${x}" cy="${y}" r="2.5"/>`}).join('')}
+     </svg>`;
+  }
+  function statInfo(){const p=active(),{left,limit}=stats(p),bad=left<0||attrs.some(k=>+p.data[k]>limit);return `<span class="${bad?'tgBad':''}">${left<0?'超出':bad?'属性超限，余':'尚余'} <strong>${Math.abs(left)}</strong> 点　·　单项上限 ${limit}</span>`}
+  function statsUpdate(){const p=active(),{left,limit}=stats(p);if(!find('#lf-radar'))return;
+   for(const el of book.querySelectorAll('.tgStat')){let k=el.dataset.stat,n=numeric(p,k),max=Math.min(limit,n+Math.max(0,left));let t=el.querySelector('input');t.value=n;t.setAttribute('aria-valuenow',n);t.setAttribute('aria-valuemax',max);
+    el.querySelector('.mi').setAttribute('aria-disabled',n<=10);el.querySelector('.pl').setAttribute('aria-disabled',n>=max);el.classList.toggle('is-over',n>limit);el.querySelector('.u018-step').style.setProperty('--fill',(n-10)*10+'%');TG.roll(el,n)}
+   find('#tgPoints').innerHTML=statInfo();let next=document.createElement('div');next.innerHTML=radar();let svg=find('#lf-radar svg');svg.setAttribute('aria-label',next.firstElementChild.getAttribute('aria-label'));svg.querySelector('.tgJade').setAttribute('points',next.querySelector('.tgJade').getAttribute('points'));svg.querySelectorAll('.tgDot').forEach((dot,i)=>{let d=next.querySelectorAll('.tgDot')[i];for(let a of ['cx','cy'])dot.setAttribute(a,d.getAttribute(a))});
+  }
+  function setStat(k,n){const p=active();if(p.id&&!p.change)return;let {limit,left}=stats(p),cur=numeric(p,k),max=Math.min(limit,cur+Math.max(0,left));
+    if(n===''||n===null)delete p.data[k];else{let q=cap(Math.round(Number(n)||10),10,max);if(q!==Number(n)){let row=find('[data-stat="'+k+'"]');row.classList.remove('is-shake');void row.offsetWidth;row.classList.add('is-shake');toast(n<10?'每项至少 10 点':n>limit?'当前境界上限为 '+limit+' 点':'剩余点数不足');if(q===cur){statsUpdate();return}}p.data[k]=String(q)}
+    statsUpdate();invalidate();sync();
+  }
+  book.addEventListener('focusin',e=>{if(e.target.matches('.tgDigits input'))e.target.select()});
+  book.addEventListener('focusout',e=>{let t=e.target;if(t.matches('.tgDigits input')&&t.value!==String(numeric(active(),t.dataset.field)))setStat(t.dataset.field,t.value)});
+  book.addEventListener('keydown',e=>{const t=e.target,k=t.closest('.tgStat')?.dataset.stat;if(!k)return;let d=({ArrowUp:1,ArrowRight:1,'+':1,ArrowDown:-1,ArrowLeft:-1,'-':-1})[e.key];if(d){e.preventDefault();setStat(k,numeric(active(),k)+d);if(t.matches('input'))t.select()}else if(t.matches('input')){if(e.key==='Enter')t.blur();if(e.key==='Escape'){e.preventDefault();t.value=numeric(active(),k);t.blur()}}});
+  function artLine(title,note=''){return `<div class="tgSubhead">${TG.icon('star')}<b>${title}</b><i></i><small>${note}</small></div>`}
+  function martialFields(p,form){let fixed=p.id&&!p.change;
+   return `<section class="tgForge"><div class="tgRules">${control('境界')}<div id="tgPoints" aria-live="polite">${statInfo()}</div>${fixed?'':button('release','重置','tgRelease','title="重置未锁定的属性"')}</div>
+    <div class="tgTalent"><div id="lf-radar">${radar()}</div><div class="tgSteps">${attrs.map(control).join('')}</div></div></section>
+    ${artLine('武学修为','入阁选学')}${form(['主修心法','已成重数','外功与熟练度','技艺与轻功'])}${artLine('周身状态')}${form(['气血','内力','体力','寿元','伤病与体况'])}`;
   }
   function personalFields() {
     const p = active();
@@ -590,7 +592,9 @@
       : '';
     return `${intro}<div class="lf-row"><h3>${heading}</h3>${mode}${tab !== 5 && (!p.id || p.change) ? button('random', rollIcon + '随机生成', 'lf-random') : ''}</div>
     ${p.id && tab === 0 ? `<p class="lf-hint">${esc(stageNote(p))}</p>` : ''}
-    ${tab === 3 ? `${form(keys.slice(0, 1))}<div id="lf-radar">${radar()}</div>${form(keys.slice(1))}` : form(keys)}
+    ${tab===0?`${form(['姓名','性别','实岁','生辰'])}${artLine('江湖来处')}${form(['出生地','所属势力','师承','身份与职业'])}<details class="lf-more"><summary>字号、籍贯与师门详情</summary>${form(keys.filter(k=>!['姓名','性别','实岁','生辰','出生地','所属势力','师承','身份与职业'].includes(k)))}</details>`:
+      tab===3?martialFields(p,form):tab===4?`${form(['随手','背负','秘籍','兵器与宝物'])}${artLine('衣甲佩饰')}${form(keys.slice(0,8))}${artLine('随行财货')}${form(['行囊与产业','银两与贯文','丹药','备用与寄存'])}`:
+      tab===1?form(keys.slice(0,6))+artLine('秉性与心愿')+form(keys.slice(6)):tab===2?form(keys.slice(0,5))+artLine('心之所向')+form(keys.slice(5)):form(keys)}
     <div class="lf-tail">${editing >= 0 ? button('finishNpc', '完成羁绊', 'lf-red') : button('tab:' + (tab + 1), '下一步 · ' + tabs[tab + 1], 'lf-red')}</div>`;
   }
   function stageNote(p) {
@@ -615,7 +619,7 @@
     );
     return `<h3>入世之时</h3><div class="lf-episode"><small>${esc(e.volume)} · ${esc(e.page)}（${esc(e.pages)}）　${e.id}</small><h2>${esc(eventTitle(e))}</h2><p>${esc(JH.safe ? e.safeChapter || e.book : e.chapter)}</p><p>${esc(e.date)}　${esc(JH.safe?e.safePlace:e.place)}</p>${button('events', '改选剧情节点', 'lf-red')}</div>
       <div class="lf-chips">${stageChoices.map((s, i) => button('phase:' + i, s, s === draft.stage ? 'is-chosen' : '')).join('')}</div>
-      <div class="lf-field"><label for="lf-opening">初始处境</label><textarea id="lf-opening" placeholder="你为何来到此处？" rows="3">${esc(draft.opening)}</textarea></div>
+      <div class="lf-field u025-f tgOpening"><section class="u025-box"><textarea class="u025-in" id="lf-opening" placeholder="你为何来到此处？" rows="3">${esc(draft.opening)}</textarea><span class="u025-line"><i></i><i></i></span><label class="u025-lab" for="lf-opening">初始处境</label></section></div>
       ${samples.length ? `<h3>此人经历</h3>${samples.map((s) => button('chooseEvent:' + s.id, esc(s.date.split(' ')[0]) + '　' + eventLabel(s), 'lf-episode-link')).join('')}${button('related', '查阅相关节点')}` : ''}
       <div class="lf-tail">${button('preview', '预览名帖', 'lf-red')}</div>`;
   }
@@ -676,17 +680,22 @@
     mapState.apply();
   }
   function render(keepScroll = false) {
+    book.classList.toggle('tgStay',keepScroll);
+    const expanded=keepScroll&&find('.lf-more')?.open;
     const y = keepScroll ? find('.lf-body')?.scrollTop || 0 : 0;
     const top = `<div class="lf-top">${button('back', started ? (editing >= 0 ? '‹　羁绊' : '‹　选角') : '‹　返回江湖')}<div>${editing < 0 ? '入世' : `人物 · ${esc(displayName(active()))}`}</div>${button('archive', '我的角色')}${button('close', '×', 'lf-close', 'aria-label="关闭入世"')}</div>`;
     let content;
     if (!started) {
       content = `<div class="lf-landing"><div class="lf-welcome"><img src="art/bird.webp" alt=""><h2>以何身份入江湖？</h2>${draft.event ? button('events', eventLabel(currentEvent()), 'lf-event-link') : ''}
-        <div class="lf-doors">${button('create', '<b>自创人物</b><small>从你的名字写起</small>')}${button('pickPlayer', '<b>扮演群侠</b><small>接过一段熟悉的人生</small>')}</div>
+        <div class="lf-doors">${button('create', '<b>自创人物</b><small>从你的名字写起</small>')}${button('pickPlayer', '<b>扮演群侠</b><small>接过一段熟悉的人生</small>')}${button('addCompanion','<b>创建同伴</b><small>相识、同行，或为敌手</small>')}</div>
         ${draft.player.id || draft.key || draft.companions.length || Object.keys(draft.player.data).length ? button('resume', '续写 · ' + esc(displayName(draft.player)), 'lf-red') : ''}</div></div>`;
     } else {
       const visible = editing < 0 ? tabs : tabs.slice(0, 6);
-      content = `<div class="lf-layout"><div class="lf-editor">
-        <div class="lf-tabs">${visible.map((label, i) => button('tab:' + i, label, tab === i ? 'is-chosen' : '')).join('')}</div>
+      const actor=active(),art=['traveler','plum','river','dugu','weapon','guo','city'][tab], image=actor.id||actor.art?portrait(actor):pic(art);
+      const verse=['落笔成名','眉间风雪','故园千里','剑心初照','仗剑远游','故人相逢','风起此间'][tab];
+      const quick=['出生地','所属势力','主修心法','随手'].filter(k=>actor.data[k]);
+      content = `<div class="lf-layout" data-stage="${tab}"><div class="lf-painting"><span class="tgVerse"><i>${'壹贰叁肆伍陆柒'[tab]}</i>${verse}</span><img src="${image}" class="${actor.id||actor.art?'provided':''}" alt="人物绘卷"><div><small>${actor.id?'原著群侠':editing>=0?'江湖相识':'自创侠客'}　／　${currentEvent()?.id||''}</small><h2 id="inkName">${esc(displayName(actor))}</h2><section id="tgSummary">${quick.map(k=>button('tab:'+ (k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}</section></div></div><div class="lf-editor">
+        <div class="lf-tabs">${visible.map((label, i) => button('tab:' + i, '<small>0'+(i+1)+'</small>'+label, tab === i ? 'is-chosen' : '',tab===i?'aria-current="step"':'')).join('')}</div>
         <div class="lf-body">${tab === 6 ? stagePanel() : tab === 5 && editing < 0 ? network() : personalFields()}</div>
         <div class="lf-bottom"><small id="lf-ages" role="status"></small>${editing >= 0 ? button('finishNpc', '返回羁绊') : button('events', esc(currentEvent()?.id), 'lf-mobile')}${button('preview', '预览名帖', 'lf-mobile lf-red')}</div></div>${preview()}</div>`;
     }
@@ -694,6 +703,7 @@
     book.classList.toggle('lf-start', !started);
     book.classList.remove('lf-expanded');
     if (started) {
+      if(expanded&&find('.lf-more'))find('.lf-more').open=true;
       find('.lf-body').scrollTop = y;
       placeMap();
       sync();
@@ -1170,9 +1180,11 @@
     }
     const k = t.dataset.field;
     if (!k) return;
+    if(attrs.includes(k)){t.value=t.value.replace(/[^0-9]/g,'').slice(0,2);return}
     active().data[k] = t.value;
+    if(portals[k]){let b=t.closest('.tgRoute').querySelector('.tgText b');b.textContent=t.value||'前往选择'}
     t.closest('.lf-field').querySelector('.lf-tip').textContent = rankHint(k);
-    if (tab === 3) find('#lf-radar').innerHTML = radar();
+    if (tab===3&&k==='境界') statsUpdate();
     invalidate();
     sync();
   }
@@ -1182,6 +1194,19 @@
     const [op, val] = item.dataset.life.split(':'),
       n = Number(val),
       p = active();
+    if(op==='browse')return Ink.pick(val);
+    if(op==='more'||op==='less')return setStat(val,numeric(p,val)+(op==='more'?1:-1));
+    if(op==='release'){
+      for(let k of attrs)if(!p.locks.includes(k))delete p.data[k];
+      statsUpdate();invalidate();sync();return;
+    }
+    if(['scribe','wipe','done'].includes(op)){
+      const route=item.closest('.tgRoute'),box=route.querySelector('.tgInk'),pen=route.querySelector('.tgPen'),field=box.querySelector('textarea');
+      if(op==='wipe'){field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();return}
+      if(op==='done'||!box.hidden){render(true);find('[data-life="scribe:'+val+'"]').focus({preventScroll:true});return}
+      box.hidden=false;pen.setAttribute('aria-expanded','true');field.focus();return;
+    }
+    if(op==='addCompanion'){started=true;draft.event ||= JH.events[0].id;tab=5;render();return;}
     if (op === 'cancel') return sheet.close();
     if (op === 'close') return book.close();
     if (op === 'back') {
@@ -1192,6 +1217,7 @@
       } else started = false;
       return render();
     }
+    if (op === 'create'&&!draft.player.id&&!draft.player.data.姓名&&Object.keys(draft.player.data).length){started=true;return render()}
     if (op === 'create') return begin(blank(), draft.event);
     if (op === 'resume') {
       started = true;
@@ -1248,6 +1274,7 @@
         }
       });
     if (op === 'preview') {
+      const tip=find('.lf-toast');if(tip)tip.hidden=true;
       book.classList.add('lf-expanded');
       if (innerWidth > 800 && innerHeight > 480) find('#lf-copy').focus({ preventScroll: true });
       return;
@@ -1341,6 +1368,20 @@
     invalidate();
     render(true);
   }
+  window.inkRead=k=>(book.open&&started?active():draft.player).data[k];
+  window.inkWrite=(k,value)=>{
+    const actor=book.open&&started?active():draft.player;
+    const multiple=['秘籍','外功与熟练度','技艺与轻功','初入江湖所求','行囊与产业','兵器与宝物'].includes(k);
+    if(actor.id&&!actor.change&&!confirm('写入此项会将该人物切换为自定人生，是否继续？'))return;
+    if(!multiple&&actor.data[k]&&actor.data[k]!==value&&!confirm('将'+k+'从「'+actor.data[k]+'」改为「'+value+'」？'))return;
+    if(actor.id)actor.change=true;
+    actor.data[k]=multiple?[...new Set([...(actor.data[k]||'').split('、').filter(Boolean),value])].join('、'):value;
+    draft.event ||= JH.events[0].id;invalidate();
+    if(book.open){render(true);toast('已写入'+k+' · '+value)}else{
+      const msg=document.createElement('button');document.querySelector('.iToast')?.remove();msg.className='iToast';msg.textContent='已写入名帖　·　'+value+'　 查看 ›';msg.onclick=()=>{msg.remove();enterLife();find('[data-life="resume"]')?.click()};
+      document.body.append(msg);setTimeout(()=>msg.remove(),3600);
+    }
+  };
   let lastSafe;
   window.enterLife = ({ person: id, event } = {}) => {
     if (!book.open) book.showModal();

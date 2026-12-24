@@ -11,7 +11,7 @@
     parts = unique(all.map((e) => e.volume)),
     pages = unique(all.map((e) => e.page));
   J.byHero = Object.fromEntries(ROSTER.map((p) => [p.id, all.filter((e) => e.people.includes(p.id))]));
-  J.art = (g, i) => (window.jhMedia?.gallery?.[0] || '') + 'gallery/' + g + '-' + i + '.webp';
+  J.art = (g, i) => g==='relic'?Ink.thumbnail((i<70?J.martial.weapon[i]:J.martial.treasure[i-70])?.name,'gear'):g==='art'?Ink.thumbnail(J.martial.arts[i]?.name,'arts'):g==='region'?pic('r'+J.atlas.regions[i]):g==='landmark'?Ink.geo('place',J.atlas.locations.findIndex(x=>x.art===i)):g==='clan'?Ink.geo('clan',J.atlas.groups.findIndex(x=>x.art===i)): (window.jhMedia?.gallery?.[0] || '') + 'gallery/' + g + '-' + i + '.webp';
   J.storyPages = {};
   const esc = (s) =>
     String(s ?? '').replace(
@@ -79,8 +79,8 @@
   const route = {
     hero: (id) => showPerson(id),
     story: (id) => showEvent(id),
-    place: (n) => openAtlas({ place: n }),
-    clan: (n) => openAtlas({ clan: n }),
+    place: (n) => Ink.record('place',n),
+    clan: (n) => Ink.record('clan',n),
     arts: (n) => openMartial('arts', n),
     weapon: (n) => openMartial('weapon', n),
     treasure: (n) => openMartial('treasure', n),
@@ -266,9 +266,9 @@
       ROSTER.map((x) => x.name),
       '群侠',
       name(person),
-    )}</select></div><div class="jTime">${small('reset', '重置筛选')}<input type="range" min="0" max="330" value="${year ?? 0}" aria-label="江湖历年份"><output></output></div><div class="jStoryRows"></div><div class="jTurn">${small('prev', svg('prev') + '上一页')}<span></span>${small('next', '下一页' + svg('next'))}</div>`;
+    )}</select></div><div class="jTime">${small('reset', '重置筛选')}<select class="byYear" aria-label="江湖历年份"><option value="">历代</option>${Array.from({length:331},(_,i)=>`<option value="${i}">${i} 年</option>`).join('')}</select><output></output></div><div class="jStoryRows"></div><div class="jTurn">${small('prev', svg('prev') + '上一页')}<span></span>${small('next', '下一页' + svg('next'))}</div>`;
     const [works, vol, leaf, who] = d.querySelectorAll('select'),
-      slider = dom('[type=range]'),
+      slider = dom('.byYear'),
       field = dom('[type=search]');
     function draw() {
       let list = all.filter(
@@ -284,7 +284,7 @@
       const per = leaf.value ? 50 : star ? 9 : 24;
       let cnt = Math.max(1, Math.ceil(list.length / per));
       cursor = Math.max(0, Math.min(cursor, cnt - 1));
-      dom('output').textContent = year == null ? '0 — 330 年' : year + ' 年';
+      slider.value=year??'';dom('output').textContent = year == null ? '0 — 330 年' : year + ' 年';
       dom('.jTurn span').textContent = list.length + ' 则　' + (cursor + 1) + ' / ' + cnt;
       const turnPage = leaf.value && !star && !works.value && !field.value && !who.value && year == null;
       dom('[data-leaf=next]').disabled = turnPage
@@ -317,7 +317,7 @@
           '全部卷页',
         );
       }
-      if (e.target === slider) year = +slider.value;
+      if (e.target === slider) year = slider.value===''?null:+slider.value;
       if (e.target === field && /^(?:evt[- ]?)?\d{4}$/i.test(field.value.trim())) {
         year = null;
         field.value = field.value.trim().replace(/^(?:evt[- ]?)?(\d{4})$/i, 'EVT-$1');
@@ -367,21 +367,30 @@
     if (pending[e.page]) return pending[e.page];
     return (pending[e.page] = (async () => {
       let src = 'stories/' + all.find((x) => x.page === e.page).id.slice(4) + '.js';
-      for (let prefix of window.jhMedia?.library || ['']) {
-        await new Promise((done) => {
-          const n = document.createElement('script');
-          let finish = () => {
-            clearTimeout(timer);
-            n.remove();
-            done();
-          };
-          let timer = setTimeout(finish, 12000);
-          n.onload = n.onerror = finish;
-          n.src = prefix + src;
-          document.head.append(n);
-        });
-        if (J.storyPages[e.page]) return J.storyPages[e.page];
+      const mirrors=window.jhMedia?.library;
+      if(mirrors?.length){
+        // 在线按需取页。第一个来源变慢时，分时启用备用镜像，只解析返回的页内数据。
+        const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
+        try{
+          const page=await Promise.any(mirrors.map(async(url,i)=>{
+            if(i)await new Promise(ok=>setTimeout(ok,950*i));
+            if(ctrl.signal.aborted)throw Error('cancel');
+            const r=await fetch(url+src,{signal:ctrl.signal,priority:'high'});if(!r.ok)throw Error(src);
+            const data=(await r.text()).trim();const start=data.indexOf('{');
+            if(start<0||!data.startsWith('window.JH.storyPages['))throw Error(src);
+            const parsed=JSON.parse(data.slice(start).replace(/;$/, ''));
+            if(!Array.isArray(parsed[e.id]?.lines))throw Error(e.id);
+            return parsed;
+          }));
+          return J.storyPages[e.page]=page;
+        }finally{clearTimeout(timer);ctrl.abort()}
       }
+      await new Promise((done)=>{
+        const n=document.createElement('script');let timer;
+        const finish=()=>{clearTimeout(timer);n.remove();done()};
+        n.onload=n.onerror=finish;timer=setTimeout(finish,12000);n.src=src;document.head.append(n);
+      });
+      if(J.storyPages[e.page])return J.storyPages[e.page];
       throw Error(e.page);
     })().finally(() => delete pending[e.page]));
   }
@@ -602,7 +611,7 @@
     if (!el) return;
     let n = 0;
     const jobs = [
-      ...['bird', 'title', 'peak', 'p1057', 'line', ...leads.map((x) => 't' + x[0])].map((x) =>
+      ...['bird', 'title', 'peak', 'p1057', 'line', ...({ '#martial':['vault','dugu'], '#lands':['world','atlas'], '#life':['traveler','valley'], '#forge':['dugu','absorb','footwork'] }[location.hash]||[]), ...leads.map((x) => 't' + x[0])].map((x) =>
         preload(pic(x)).decode(),
       ),
       ...['Song', 'Brush'].map((x) => document.fonts.load('24px ' + x)),

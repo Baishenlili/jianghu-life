@@ -19,7 +19,7 @@ let page = 'home',
   drag = null,
   resetTimer;
 const extras = [
-  ['playbook', '玩法特色'],
+  ['playbook', '江湖道'],
   ['life', '入世'],
 ];
 const actions = chapters.map((c) => c[0]);
@@ -59,26 +59,45 @@ const swap = (id, s) => {
       { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' },
     );
 };
-nav.innerHTML = chapters
+nav.innerHTML = chapters.filter(c=>!["home","years","clans"].includes(c[0]))
   .concat([extras[0]])
   .map((c) => button(c[0], '<span>' + c[1] + '</span>'))
   .join('');
-$('#chapters').innerHTML =
-  '<img src="art/title.webp" class="mark" alt="江湖一生">' +
-  chapters
-    .concat(extras)
-    .map((c, i) => button(c[0], '<small>0' + (i + 1) + '</small>' + c[1] + svg('arrow')))
-    .join('') +
-  '<div class="quickrow">' +
-  button('lookup', svg('search') + '搜索') +
-  button('protect', '防剧透 · 开', 'coverSwitch') +
-  button('soundtrack', svg('audio') + '原声') +
-  '</div>';
+// 九卷 · 题签与主画联动
+const tgChapters=chapters.concat(extras);
+const tgViews=[
+ ['peak','风雪起处，群侠入画。','开卷','从卷首开始'],
+ ['capital','汴河上第一盏灯亮起时，渡口还等着一班船。','缘起','江湖与身世'],
+ ['palm','把书翻到那一天，看看谁会从渡口走来。','往事','三百三十年'],
+ ['river','沿江上溯，去城楼、渡口和山门之间寻路。','行旅','六境十九域'],
+ ['p0639','一张面孔，一种命数。寻一位故人，读一段来路。','相逢','二百五十人'],
+ ['wudang','从山门向里走，听各派说起自家的规矩。','师门','门派与势力'],
+ ['vault','剑上有旧痕，书中有批注。每一件都有来处。','珍藏','六阁三百件'],
+ ['dugu','一招如何破，一息如何运。走过十三关，才知习武难。','武道','招式与修行'],
+ ['traveler','写下姓名、师承和所求，选一处山河落脚。','名帖','自创或扮演']
+];
+const tgMenu=$('#chapters');
+tgMenu.innerHTML='<section class="tgPan" aria-hidden="true"></section><div class="tgMenu"><div class="tgMenuHeading"><img alt="江湖一生" src="'+pic('title')+'"><i></i><span>分卷目录</span></div><div class="tgShelves">'+tgChapters.map(([cmd,title],i)=>button(cmd,`<small>0${i+1}</small><b>${title}</b><em>${tgViews[i][3]}</em>${svg('arrow')}`)).join('')+'</div><div class="quickrow">'+button('lookup',svg('search')+'搜索')+button('protect','防剧透 · 开','coverSwitch')+button('soundtrack',svg('audio')+'原声')+'</div></div>';
+const tgLinks=[...tgMenu.querySelectorAll('.tgShelves button')];let tgActive=-1,tgRequest=0;
+function tgSpread(i){
+ if(i<0||i===tgActive)return;
+ tgActive=i;let request=++tgRequest;
+ const [image,sub,seal]=tgViews[i], pan=tgMenu.querySelector('.tgPan');
+ tgLinks.forEach((a,j)=>a.classList.toggle('tgActive',i===j));
+ let sheet=document.createElement('div');sheet.className='tgLeaf';sheet.innerHTML=`<img src="${pic(image)}" alt=""><div><small><i>${seal}</i> 江湖一生　／　${'壹贰叁肆伍陆柒捌玖'[i]}</small><h2>${tgChapters[i][1]}</h2><p>${sub}</p></div>`;
+ const reveal=()=>{if(request!==tgRequest)return;let old=pan.lastElementChild;pan.append(sheet);if(old){if(reduce.matches)old.remove();else setTimeout(()=>old.remove(),620)}};
+ if(!pan.children.length)reveal();else sheet.firstChild.decode().catch(()=>{}).then(reveal);
+}
+tgLinks.forEach((el,i)=>{el.onpointerenter=e=>{if(e.pointerType==='mouse')tgSpread(i)};el.onfocus=()=>tgSpread(i);
+ el.onkeydown=e=>{if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tgLinks.length-1:(i+(e.key==='ArrowDown'?1:-1)+tgLinks.length)%tgLinks.length;tgLinks[n].focus()}}});
+
+
 function render(s) {
   main.innerHTML = s;
   main.focus({ preventScroll: true });
 }
 function openChapter(k, custom = false) {
+  document.querySelector('.iToast')?.remove();
   const changed = page !== k;
   page = k;
   root.dataset.page = k;
@@ -87,8 +106,8 @@ function openChapter(k, custom = false) {
     sweep(k === 'cast' ? 'shutter' : k === 'lands' ? 'wash' : 'cut');
   }
   nav.querySelectorAll('button').forEach((b) => {
-    b.classList.toggle('active', b.dataset.go === k);
-    if (b.dataset.go === k) b.setAttribute('aria-current', 'page');
+    b.classList.toggle('active', b.dataset.go === ({years:'intro',clans:'cast'}[k]||k));
+    if (b.dataset.go === ({years:'intro',clans:'cast'}[k]||k)) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   if (!custom) {
@@ -106,10 +125,10 @@ function openChapter(k, custom = false) {
   if (k === 'lands') {
     scene('atlas', null, 'atlas', 'veil');
     render('');
-    initAtlas(main);
+    Ink.mount(main,"map");
   }
   if (k === 'cast') people();
-  if (k === 'martial') martial();
+  if (k === 'martial') {scene('vault',null,'','veil'); render(''); Ink.mount(main,'vault');}
   if (k === 'clans') factions();
 }
 function home() {
@@ -166,7 +185,7 @@ function intro() {
       body +
       '</p>' +
       '<div class="duet">' +
-      link(action, next) +
+      link(action, next) + (action==='years'?'':button('years','大宋历','storyAccess')) +
       button('anthology', '十五部群侠志' + svg('list'), 'link') +
       '</div>' +
       '</section><div class="journey">' +
@@ -194,40 +213,8 @@ function clockPage() {
       button('stories', svg('list') + '查阅全卷', 'storyAccess') +
       '</section><div class="yearNum"><strong>' +
       yr +
-      '</strong> 年</div><div class="timeline"><div class="scale">' +
-      eras
-        .map(([y, t], i) =>
-          button(
-            'year:' + i,
-            '<span>' + y + ' 年</span><i></i><small>' + t + '</small>',
-            i === year ? 'on' : '',
-          ),
-        )
-        .join('') +
-      '</div><input type="range" value="' +
-      year +
-      '" min="0" max="7" aria-label="拖动浏览江湖历" aria-valuetext="大宋江湖历' +
-      yr +
-      '年"><small class="caption">序章与四代群侠　·　共 1,754 则故事</small></div>',
+      '</strong> 年</div><div class="inkYears">'+round('prev')+'<span>第 '+two(year+1)+' 章　/　'+two(eras.length)+'</span>'+round('next')+button('intro','回江湖志','storyAccess')+'</div>',
   );
-  const scrub = $('.timeline input');
-  scrub.oninput = () => {
-    let v = +scrub.value;
-    if (v === year) return;
-    year = v;
-    const [yr, t, w, d, b, id] = eras[v];
-    scene(b, id, 'dates', 'veil');
-    sfx('jade');
-    swap(
-      '.era',
-      head('大宋江湖历　／　' + w, t, d) +
-        (id ? link('person:' + id, '人物　' + byId(id).name) : link('north', '山河　辽东雪岭')) +
-        button('stories', svg('list') + '查阅全卷', 'storyAccess'),
-    );
-    $('.yearNum strong').textContent = yr;
-    $$('.scale button').forEach((b, i) => b.classList.toggle('on', v === i));
-    scrub.setAttribute('aria-valuetext', '大宋江湖历' + yr + '年');
-  };
 }
 function people() {
   const p = byId(castId),
@@ -266,7 +253,7 @@ function people() {
         .join('') +
       '</div>' +
       '<div class="duet">' +
-      button('gallery', svg('grid') + '全部立绘 <small>250</small>', 'catalog') +
+      button('clans','门派录','storyAccess') + button('gallery', svg('grid') + '全部立绘 <small>250</small>', 'catalog') +
       button('profile:' + p.id, '生平与扮演' + svg('next'), 'storyAccess') +
       '</div>' +
       '</section><footer class="castFoot">' +
@@ -396,7 +383,7 @@ function displayArt(dir = 0) {
     let i = ordered.findIndex((x) => x.id === viewer.dataset.person);
     viewer.dataset.person = ordered[(i + dir + 250) % 250].id;
   } else if (dir) shiftCast(dir);
-  const p = byId(castId);
+  const p = byId(viewer.dataset.person || castId);
   $('#print').src = photo(p.id);
   $('#print').alt = p.name;
   $('#viewer figcaption').textContent = p.name + '　·　' + p.book;
@@ -408,6 +395,7 @@ function shiftCast(dir) {
   people();
 }
 function shift(dir) {
+  if (page==='martial'||page==='lands') return Ink.turn(dir);
   let cycle = (n, l) => (n + l + dir) % l;
   sfx('jade');
   if (page === 'home') feature(cycle(lead, leads.length));
@@ -419,24 +407,21 @@ function shift(dir) {
     year = cycle(year, eras.length);
     clockPage();
   }
-  if (page === 'lands') {
-    place = place < 0 ? (dir > 0 ? 0 : 5) : cycle(place, places.length);
-    mapPage();
-  }
+  
   if (page === 'cast') shiftCast(dir);
   if (page === 'clans') {
-    pickClan(cycle(clan, clans.length));
-    $('.banner')[clan].focus({ preventScroll: true });
+    if(clan+dir<0||clan+dir>=folioIds.length){fold(dir);if(dir<0)pickClan(folioIds.length-1)}else pickClan(clan+dir);
+    $$('.banner')[clan].focus({ preventScroll: true });
   }
-  if (page === 'martial') {
-    entry = cycle(entry, artLists[school].length);
-    martial();
-  }
+
 }
 function act(cmd) {
   const [k, v] = cmd.split(':'),
     n = Number(v);
   if (k === 'protect') return JH.toggle();
+  if(k==='fold')return fold(n);if(k==='source')return openAtlas({clan:folioIds[clan],tab:n});if(k==='seat')return Ink.record('clan',JH.clans[folioIds[clan]]);
+  if(k==='faceFull'){const pid=folioFace[folioIds[clan]];if(pid)return viewSheet(photo(pid),byId(pid).name)}
+  if(k==='allclans') return Ink.findFolio(id=>{const ix=folioOrder.indexOf(id);folio=Math.floor(ix/5);clan=ix%5;factions()});
   if (k === 'profile') return showPerson(v);
   if (
     k === 'lookup' ||
@@ -444,9 +429,7 @@ function act(cmd) {
     k === 'anthology' ||
     k === 'playbook' ||
     k === 'life' ||
-    k === 'north' ||
-    k === 'allclans' ||
-    k === 'seat'
+    k === 'north'
   ) {
     if (directory.open) directory.close();
     play();
@@ -458,8 +441,6 @@ function act(cmd) {
       playbook: () => openMartial('play'),
       life: () => enterLife(),
       north: () => openAtlas({ place: '辽东雪岭' }),
-      allclans: () => atlasList('clan'),
-      seat: () => openAtlas({ clan: clan === 2 ? '桃花岛门下' : clans[clan][0] }),
     }[k]();
   }
   if (k === 'close') {
@@ -487,6 +468,7 @@ function act(cmd) {
   if (k === 'directory' || k === 'soundtrack') {
     $('#chapters').hidden = k !== 'directory';
     $('#soundtrack').hidden = k === 'directory';
+    if(k==='directory')tgSpread(Math.max(0,tgChapters.findIndex(c=>c[0]===page)));
     if (!directory.open) directory.showModal();
     return;
   }
@@ -600,6 +582,7 @@ document.addEventListener('keydown', (e) => {
   if (viewer.open && dir) return displayArt(dir);
   if ($('dialog[open]')) return;
   if (e.key === 'Escape') {
+    if (['martial','lands'].includes(page)&&Ink.back()) return;
     if (page === 'home') act('directory');
     else if (page === 'cast' && returnTo) act('resume');
     else if (page === 'lands' && place >= 0) act('lands');
@@ -621,7 +604,7 @@ let lastWheel = 0,
 root.addEventListener(
   'wheel',
   (e) => {
-    if (page === 'lands' || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || $('dialog[open]'))
+    if (page==='clans'||['martial','lands'].includes(page) || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || $('dialog[open]'))
       return;
     let now = performance.now();
     if (now - lastWheel < 900) return;
@@ -641,7 +624,7 @@ for (const target of [main, viewer]) {
     'touchstart',
     (e) => {
       if (
-        (page === 'lands' && target === main) ||
+        (['lands','martial'].includes(page) && target === main) ||
         e.target.closest('input,.wheel,.zoom,.scale,.caststrip,.favorites') ||
         e.touches.length !== 1
       ) {
@@ -667,10 +650,38 @@ for (const target of [main, viewer]) {
   );
 }
 viewer.onclose = () => delete viewer.dataset.person;
+let folio=0,folioIds=[];
+const guilds=JH.atlas.groups,priority=[124,47,126,4,7,3,6,143,53,123];
+const folioOrder=[...new Set([...priority,...guilds.flatMap((g,i)=>g.art!=null?[i]:[]),...guilds.map((_,i)=>i)])];
+const totalFolios=Math.ceil(folioOrder.length/5),folioFace={"124": "0639", "47": "0105", "126": "0508", "4": "0087", "7": "0728", "3": "0134", "6": "0726", "143": "0721", "53": "0127", "123": "0487", "35": "1382", "20": "0161", "17": "0156", "33": "0157", "130": "0485", "133": "0551", "46": "0147", "50": "0104", "51": "0111", "55": "0861", "56": "0102", "65": "0214", "67": "0151", "89": "0249", "92": "0290", "95": "0328", "16": "0037", "0": "0026", "2": "0017", "1": "0019", "12": "0038", "44": "0044", "14": "1189", "15": "0063", "38": "0054", "74": "0204", "21": "0159", "23": "0066", "41": "0065", "18": "0160", "13": "0051", "42": "0047", "19": "0064", "34": "0088", "136": "0505", "57": "0107", "48": "0122", "58": "0093", "54": "0141", "49": "0120", "59": "0132", "73": "0207", "66": "0220", "77": "0203", "162": "0216", "68": "0219", "43": "0152", "75": "0205", "76": "0146", "80": "0185", "78": "0188", "79": "0190", "81": "0351", "83": "0363", "198": "0383", "84": "0395", "200": "0372", "86": "0366", "120": "0373", "85": "0376", "197": "0253", "90": "0295", "91": "0270", "93": "0303", "101": "0321", "99": "0318", "98": "0405", "97": "0316", "100": "0326", "102": "0262", "104": "0419", "96": "0322", "117": "1026", "103": "0433", "114": "0447", "110": "0439", "105": "0463", "112": "0465", "106": "0466", "107": "0428", "119": "0307", "88": "0374", "121": "0445", "142": "0615", "201": "0680", "128": "0484", "127": "0507", "129": "0493", "132": "0557", "45": "0483", "134": "0498", "131": "0495", "125": "0549", "141": "0624", "138": "0486", "139": "0597", "135": "0676", "137": "0666", "147": "0747", "157": "0717", "149": "0743", "151": "1067", "152": "0732", "159": "0719", "153": "0718", "155": "0488", "156": "0598", "69": "0217", "154": "0766", "158": "0716", "161": "0752", "150": "0751", "165": "0740", "181": "0790", "168": "0771", "175": "0739", "166": "0742", "163": "0774", "173": "0769", "170": "0418", "169": "0805", "176": "0778", "172": "0775", "177": "0787", "171": "0810", "167": "0804", "174": "0777", "178": "0781", "164": "0741", "180": "0786", "94": "0302", "82": "1021", "87": "0375", "140": "0553", "5": "0087", "24": "0066", "25": "0159", "31": "0156", "32": "0161", "36": "0159", "39": "0037", "40": "0066", "60": "0105", "62": "0127", "63": "0107", "64": "0104", "113": "0419", "115": "0419", "118": "0428", "144": "0721", "148": "0721", "160": "0719", "179": "0771", "182": "0787", "183": "0778", "187": "0771", "189": "0790", "191": "0786", "192": "0418", "194": "0087", "195": "0156", "196": "0428", "199": "0439", "202": "0790"},faceAnchor={"0639": 28, "0105": 52, "0508": 36, "0087": 40, "0728": 59, "0134": 49, "0726": 49, "0721": 47, "0127": 57, "0487": 43, "1382": 49, "0161": 54, "0156": 49, "0157": 52, "0485": 40, "0551": 49, "0147": 47, "0104": 47, "0111": 48, "0861": 39, "0102": 50, "0214": 44, "0151": 48, "0249": 49, "0290": 67, "0328": 56, "0037": 49, "0026": 45, "0017": 59, "0019": 54, "0038": 35, "0044": 57, "1189": 36, "0063": 57, "0054": 46, "0204": 49, "0159": 47, "0066": 44, "0065": 51, "0160": 49, "0051": 40, "0047": 39, "0064": 54, "0088": 40, "0505": 46, "0107": 50, "0122": 60, "0093": 55, "0141": 55, "0120": 51, "0132": 43, "0207": 38, "0220": 51, "0203": 58, "0216": 54, "0219": 41, "0152": 43, "0205": 51, "0146": 59, "0185": 63, "0188": 38, "0190": 56, "0351": 37, "0363": 43, "0383": 44, "0395": 51, "0372": 62, "0366": 59, "0373": 40, "0376": 62, "0253": 57, "0295": 39, "0270": 43, "0303": 38, "0321": 38, "0318": 36, "0405": 55, "0316": 57, "0326": 48, "0262": 47, "0419": 64, "0322": 53, "1026": 62, "0433": 50, "0447": 40, "0439": 53, "0463": 67, "0465": 42, "0466": 43, "0428": 43, "0307": 53, "0374": 65, "0445": 51, "0615": 36, "0680": 52, "0484": 72, "0507": 66, "0493": 41, "0557": 56, "0483": 46, "0498": 31, "0495": 47, "0549": 64, "0624": 50, "0486": 49, "0597": 58, "0676": 40, "0666": 47, "0747": 35, "0717": 62, "0743": 35, "1067": 39, "0732": 36, "0719": 49, "0718": 43, "0488": 67, "0598": 51, "0217": 53, "0766": 53, "0716": 57, "0752": 51, "0751": 41, "0740": 50, "0790": 50, "0771": 40, "0739": 54, "0742": 62, "0774": 49, "0769": 32, "0418": 67, "0805": 55, "0778": 36, "0775": 63, "0787": 49, "0810": 36, "0804": 55, "0777": 56, "0781": 47, "0741": 38, "0786": 48, "0302": 49, "1021": 56, "0375": 59, "0553": 41};
+function fold(delta){folio=(folio+delta+totalFolios)%totalFolios;clan=0;factions();sfx('flip')}
+function factions(){
+ scene('scroll',null,'','veil');folioIds=folioOrder.slice(folio*5,folio*5+5);
+ render(`<div class="fBook"><section class="fCopy"></section><div class="banners">${folioIds.map((id,i)=>{
+ const face=folioFace[id],name=JH.clans[id];return `<button class="banner" data-go="clan:${i}" data-entry="${id}" style="--order:${i};--len:${name.length};--face:${faceAnchor[face]||50}%" aria-label="${name}"><img draggable="false" src="${face?photo(face):Ink.geo('clan',id)}" alt="${face?byId(face).name:name}"><i></i><span>${name}</span></button>`}).join('')}</div>
+ <div class="fRail">${button('allclans',svg('search')+'查阅 · '+folioOrder.length+' 家')}<div>${button('fold:-1','‹　上卷')}<b>${String(folio+1).padStart(2,0)} <small>／ ${totalFolios}</small></b>${button('fold:1','下卷　›')}</div>${button('cast','群侠谱'+svg('arrow'))}</div></div>`);
+ pickClan(Math.min(clan,folioIds.length-1));
+ for(const [i,b] of $$('.banner').entries()){
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')b.wait=setTimeout(()=>{if(b.isConnected&&clan!==i){pickClan(i);sfx('flip')}},220)};
+  b.onpointerleave=()=>clearTimeout(b.wait);b.onfocus=()=>pickClan(i);
+ }
+ const deck=$('.fBook');let finger;deck.ontouchstart=e=>{finger=e.touches[0];e.stopPropagation()};deck.ontouchend=e=>{e.stopPropagation();if(!finger)return;const dx=e.changedTouches[0].clientX-finger.clientX,dy=e.changedTouches[0].clientY-finger.clientY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.7)fold(dx>0?-1:1);finger=null};
+}
+function pickClan(i){
+ if(page!=='clans'||!$('.fCopy')||!Number.isInteger(i)||folioIds[i]==null)return;
+ $('.fCopy').scrollTop=0;clan=i;const id=folioIds[i],g=guilds[id],face=folioFace[id],name=JH.clans[id];
+ $$('.banner').forEach((b,n)=>{b.classList.toggle('on',n===i);b.ariaPressed=String(n===i)});
+ swap('.fCopy',`<div class="fLabel">门派录　／　${g.kind}　·　${JH.places[g.anchor]}</div><h2 style="--len:${name.length}">${name}</h2><p>${g.intro}</p><div class="fLinks">${face?button('profile:'+face,byId(face).name+'　›'):button('seat','驻地风物　›')}${face?button('faceFull','赏全图'):''}${g.people.length?button('source:1','人物　'+(g.people.length+(id===4&&!g.people.includes('0087')?1:0))):''}</div><div class="fActions">${button('source:0','门派渊源')}${button('seat','门派地图　›')}</div>`);
+}
+
 JH.start();
 const first = location.hash.slice(1);
 openChapter(actions.includes(first) ? first : 'home');
+if(first==='life')enterLife();
+if(['play','practice','ranks'].includes(first)){openMartial('play',first==='play'?'初入江湖':'修炼破境');if(first==='ranks')Ink.ranks()}
+if(first==='forge'){enterLife();document.querySelector('[data-life="create"]')?.click();document.querySelector('.lf-tabs [data-life="tab:3"]')?.click()}
 setTimeout(() => {
+  if(window.jhMedia?.library?.length)return;
   for (const bg of [
     'capital',
     'atlas',
@@ -693,59 +704,3 @@ setTimeout(() => {
     preload(pic(bg));
   for (let [id] of leads) preload(pic('p' + id));
 }, 4000);
-function factions() {
-  scene('scroll', null, '', 'veil');
-  render(
-    '<section class="content clanCopy"></section><div class="banners">' +
-      clans
-        .map(
-          ([name, region, id], i) =>
-            '<button class="banner" data-go="clan:' +
-            i +
-            '" style="--order:' +
-            i +
-            '"><img src="' +
-            photo(id) +
-            '" alt="' +
-            byId(id).name +
-            '"><i></i><span>' +
-            name +
-            '</span></button>',
-        )
-        .join('') +
-      '</div><footer class="clanFoot">' +
-      link('allclans', '全部势力 · 203') +
-      button('seat', '查看本门' + svg('next'), 'storyAccess') +
-      '</footer>',
-  );
-  pickClan(clan);
-  for (const [i, b] of $$('.banner').entries()) {
-    b.onpointerenter = (e) => {
-      if (e.pointerType === 'mouse')
-        b.wait = setTimeout(() => {
-          if (clan !== i) {
-            pickClan(i);
-            sfx('flip');
-          }
-        }, 160);
-    };
-    b.onpointerleave = () => clearTimeout(b.wait);
-    b.onfocus = () => pickClan(i);
-  }
-}
-function pickClan(i) {
-  clan = i;
-  if (page !== 'clans') return;
-  const [title, region, id, about, ...others] = clans[i];
-  $$('.banner').forEach((b, n) => {
-    b.classList.toggle('on', n === i);
-    b.ariaPressed = String(n === i);
-  });
-  swap(
-    '.clanCopy',
-    head('门派录　／　' + region, title, about) +
-      '<div class="associates">' +
-      [id, ...others].map((x) => button('person:' + x, byId(x).name)).join('') +
-      '</div>',
-  );
-}
