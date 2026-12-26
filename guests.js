@@ -8,3 +8,5 @@ for(const name of ['loadedmetadata','durationchange','timeupdate','play','pause'
 let start,moved=false;function place(x,y){panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,x))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-panel.offsetHeight,y))+'px';panel.style.bottom='auto'}
 label.onpointerdown=e=>{start=[e.clientX,e.clientY,panel.offsetLeft,panel.offsetTop];moved=false;label.setPointerCapture(e.pointerId)};label.onpointermove=e=>{if(!start||!label.hasPointerCapture(e.pointerId))return;let dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved)place(start[2]+dx,start[3]+dy)};label.onlostpointercapture=()=>start=null;label.onclick=e=>{if(!moved||!e.detail)toggleAudio();moved=false};window.addEventListener('resize',()=>{if(panel.style.left)place(panel.offsetLeft,panel.offsetTop)});
 })();
+
+document.querySelectorAll('[data-actor]').forEach(b=>b.onclick=()=>{document.querySelector('#specialGuests').close();window.enterLife({person:b.dataset.actor})});

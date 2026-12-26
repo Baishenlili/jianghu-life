@@ -230,8 +230,19 @@
   const button = (op, label, style = '', attr = '') =>
     `<button type="button" class="${style}" data-life="${esc(op)}" ${attr}>${label}</button>`;
   const find = (sel) => book.querySelector(sel);
-  const currentEvent = () => JH.events.find((x) => x.id === draft.event);
-  const person = (id) => window.ROSTER.find((p) => p.id === id);
+  const guests=[
+{id:'nian',name:'光年',book:'特殊嘉宾',trait:'外冷内热，先看货，再问人。',alias:['阿年','光家小东家'],place:'汴京州桥东 · 光记商会',hook:'中秋来信',opening:'郑掌柜来信。耶律家被加派贡货，耶律崇病重，阿雪又遇逼婚。保宋会正在查光记北货单。是否去燕京、如何动用商路均由光年决定。',data:{姓名:'光年',性别:'男',生辰:'江湖历92年8月15日',字号与化名:'阿年、光家小东家',籍贯:'汴京',身份与职业:'光记商会少东家，经营香药妆粉与丝绸',所属势力:'光记商会',师承:'周慎言、铁成',面容与气质:'天生白发红瞳，冷白清俊，畏强光。',性格:'外冷内热，讲诚信，重人情。',家世与出身:'父光远，母沈青黛。与燕京耶律雪青梅竹马，靠商队递信。',境界:'筋骨初定',根骨:'11',悟性:'13',膂力:'10',身法:'10',内息:'10',定力:'12',主修心法:'疏雨诀',已成重数:'2',外功与熟练度:'抱灯架入门、走埠步入门',行囊与产业:'青黛妆粉匣、帷帽或青纱'}},
+{id:'xue',name:'耶律雪',book:'特殊嘉宾',trait:'明艳爽利，能调妆，也能独掌商队账。',alias:['阿雪','苏雪'],place:'燕京南街 · 耶律家铺子',hook:'妆粉匣里的路单',opening:'父亲病重，官府加派贡货，权贵想借婚事吞并商路。你已拆分账目，给阿年写下“今年雪早，别来”，匣底藏有路单和保人姓名。守铺、迁居与婚事由耶律雪自己决定。',data:{姓名:'耶律雪',性别:'女',生辰:'江湖历92年2月12日',字号与化名:'阿雪、苏雪',籍贯:'燕京',身份与职业:'商家独女、妆师，管妆货和商队账',所属势力:'耶律家',师承:'沈青黛（妆艺）',面容与气质:'乌发明眸，左眼尾小痣，素银簪。',性格:'热络有主见，护短念旧，善于周旋。',家世与出身:'父耶律崇，母苏氏早亡。与光年在汴京一同长大，后回燕京经营铺子。',境界:'未修',根骨:'11',悟性:'13',膂力:'10',身法:'12',内息:'10',定力:'14',主修心法:'无',外功与熟练度:'走埠步入门',技艺与轻功:'调妆、辨香、看账、骑乘、女真话',行囊与产业:'妆箱、账册、商牌、短刀和母亲的素银簪'}}];
+const guest=id=>guests.find(x=>x.id===id), starts=guests.map(g=>({id:'G-'+g.id,title:g.hook,safe:g.hook,volume:'特殊嘉宾',page:g.name,pages:'中秋',book:g.book,chapter:g.hook,safeChapter:g.hook,year:110,date:'江湖历110年8月15日 中秋',place:g.place,safePlace:g.place,people:[g.id],opening:g.opening}));
+const timeline=()=>[...starts,...JH.events];
+const characterList=()=>options.guests?guests:options.query?.trim()?[...guests,...window.ROSTER]:window.ROSTER;
+const artUrl=value=>{const s=String(value||'').trim();if(!/^https:[/][/][a-z0-9.-]+[.][a-z]{2,24}[/][a-z0-9._~%+:,=?&@/-]{1,900}$/i.test(s))return '';try{const u=new URL(s);return u.protocol==='https:'&&u.href.length<=940?u.href:''}catch{return ''}};
+const playerImage=(p,tiny)=>'player7/'+(p.data.性别?.includes('女')?'female':'male')+(tiny?'-face':'')+'.webp';
+function refreshPortrait(){const p=active();for(const el of book.querySelectorAll('.lf-portrait img,.lf-painting>img,.lf-seal img')){const actor=el.closest('.lf-seal')?draft.player:p;const url=portrait(actor,!!el.closest('.lf-seal'));if(el.getAttribute('src')!==url)el.src=url;}}
+
+book.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!active()||!artUrl(active().art)||im.src!==active().art)return;im.src=playerImage(active(),false);let msg=find('.faceLink small');if(msg)msg.textContent='直链未能载入。请检查图片地址或清空恢复默认。'},true);
+const currentEvent = () => timeline().find((x) => x.id === draft.event);
+  const person = (id) => guest(id)||window.ROSTER.find((p) => p.id === id);
   const eventTitle = (e) => (JH.safe ? e.safe : e.title);
   const blank = () => ({ id: '', data: {}, locks: [], art: '', change: false });
   const fresh = () => ({
@@ -256,7 +267,7 @@
   const participants = () => [draft.player, ...draft.companions];
   const displayName = (p) => p.data.姓名 || person(p.id)?.name || (p === draft.player ? '无名客' : '新相识');
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const portrait = (p, tiny = false) => p.art || (p.id ? photo(p.id, tiny) : 'art/bird.webp');
+  const portrait = (p, tiny = false) => p.art || (guest(p.id)?'guest/'+p.id+'.webp':p.id ? photo(p.id, tiny) : playerImage(p,tiny));
   function toast(message) {
     const tip = (sheet.open ? sheet : book).querySelector('.lf-toast');
     if (!tip) return;
@@ -271,7 +282,7 @@
     if (k === '所属势力') return JH.clans || [];
     return [...(choices[k] || []), ...choiceShelf(k)];
   }
-  function official(id) {
+  function official(id) {if(guest(id))return {...blank(),id,data:{...guest(id).data}};
     const info = JH.profiles[id] || {},
       hero = person(id);
     const data = {
@@ -307,7 +318,7 @@
     const found = e.date.match(/(\d+)年(\d+)月(\d+)日/);
     return found ? Number(found[1]) * 10000 + Number(found[2]) * 100 + Number(found[3]) : e.year * 10000;
   }
-  function initialEvent(id) {
+  function initialEvent(id) {if(guest(id))return starts.find(e=>e.people.includes(id));
     const hero = person(id),
       ref = referenceDate(id);
     const sequence = JH.events.filter((e) => e.people.includes(id));
@@ -319,7 +330,7 @@
       JH.events[0]
     );
   }
-  function stageReference(p, e) {
+  function stageReference(p, e) {if(guest(p.id))return '依特殊嘉宾设定，按开局年月确定经历和所知。';
     if (!p.id || !e) return '';
     const info = JH.profiles[p.id],
       ref = referenceDate(p.id);
@@ -373,11 +384,11 @@
         `地点　${JH.safe?e.safePlace:e.place}`,
         `切入　${draft.stage}`,
       );
-    if (draft.opening) lines.push(`入场情形　${draft.opening}`);
+    if(e?.opening)lines.push(e.opening);if(!draft.player.id)lines.push('自创玩家立绘标识　'+(artUrl(draft.player.art)||(draft.player.data.性别?.includes('女')?'女':'男'))+'（只用于我的名帖和我言）');if (draft.opening) lines.push(`入场情形　${draft.opening}`);
     participants().forEach((p, index) => {
       const name = person(p.id)?.name;
       lines.push('', index === 0 ? '◆ 玩家人物' : `◆ NPC ${index}　${displayName(p)}`);
-      if (name) {
+      if (guest(p.id)) {lines.push((index?'特殊嘉宾':'由我扮演')+'　'+name+'（特殊嘉宾）　'+(p.change?'自定人生':'沿用设定'));const age=ageAt(p,e);if(!p.data.实岁&&age!==''&&+age>=0)lines.push('开局实岁　'+age+' 岁')}else if (name) {
         lines.push(
           `${index ? '原著人物' : '由我扮演'}　${name}（NPC-${p.id}）　${p.change ? '自定人生' : '遵循原著'}`,
         );
@@ -427,7 +438,7 @@
       <div class="lf-manual">${button('resetText', '恢复自动名帖', '', 'hidden')}${button('oldText', '查看上次手稿', '', 'hidden')}</div>
       <div class="lf-actions">${button('save', '保存名帖')}${button('export', '导出')}${button('copy', '复制开局设定', 'lf-red')}</div></div>`;
   }
-  function sync() {
+  function sync() {refreshPortrait();
     const field = find('#lf-copy');
     if (!field) return;
     if (field !== document.activeElement) field.value = draft.custom || creationText();
@@ -585,12 +596,12 @@
     const form = (list) => `<div class="lf-fields">${list.map(control).join('')}</div>`;
     const intro =
       tab === 0
-        ? `<div class="lf-portrait"><img alt="立绘" src="${portrait(p)}"><div>${p.id ? `<h3>${esc(person(p.id).name)} · ${esc(person(p.id).book)}</h3><p>${esc(person(p.id).trait)}</p>${button('pickAgain', '改选人物')} ${button('related', '相关节点')}` : `<h3>人物立绘</h3>${button('upload', p.art ? '替换立绘' : '上传立绘')}${p.art ? button('removeImage', '移除') : ''}<small>仅保存在你的设备上</small>`}</div></div>`
+        ? `<div class="lf-portrait"><img alt="立绘" src="${portrait(p)}"><div>${p.id ? `<h3>${esc(person(p.id).name)} · ${esc(person(p.id).book)}</h3><p>${esc(person(p.id).trait)}</p>${button('pickAgain', '改选人物')} ${button('related', '相关节点')}` : `<h3>人物立绘</h3>${button('upload', p.art ? '替换立绘' : '上传立绘')}${p.art ? button('removeImage', '移除') : ''}<small>本地图片仅用于预览。聊天请填写图片直链。</small>`}</div></div>`
         : '';
     const mode = p.id
-      ? `<div class="lf-mode">${button('original', '遵循原著', p.change ? '' : 'is-chosen')}${button('change', '自定人生', p.change ? 'is-chosen' : '')}</div>`
+      ? `<div class="lf-mode">${button('original', guest(p.id)?'沿用设定':'遵循原著', p.change ? '' : 'is-chosen')}${button('change', '自定人生', p.change ? 'is-chosen' : '')}</div>`
       : '';
-    return `${intro}<div class="lf-row"><h3>${heading}</h3>${mode}${tab !== 5 && (!p.id || p.change) ? button('random', rollIcon + '随机生成', 'lf-random') : ''}</div>
+    return `${intro}${!p.id&&tab===0&&editing<0?`<div class="faceLink"><label for="faceLink">聊天立绘 · HTTPS 图片直链</label><input id="faceLink" type="url" autocomplete="off" placeholder="留空按性别使用默认背影" value="${esc(artUrl(p.art))}"><small>请使用公开图片地址。链接将随开局名帖发送。</small></div>`:''}<div class="lf-row"><h3>${heading}</h3>${mode}${tab !== 5 && (!p.id || p.change) ? button('random', rollIcon + '随机生成', 'lf-random') : ''}</div>
     ${p.id && tab === 0 ? `<p class="lf-hint">${esc(stageNote(p))}</p>` : ''}
     ${tab===0?`${form(['姓名','性别','实岁','生辰'])}${artLine('江湖来处')}${form(['出生地','所属势力','师承','身份与职业'])}<details class="lf-more"><summary>字号、籍贯与师门详情</summary>${form(keys.filter(k=>!['姓名','性别','实岁','生辰','出生地','所属势力','师承','身份与职业'].includes(k)))}</details>`:
       tab===3?martialFields(p,form):tab===4?`${form(['随手','背负','秘籍','兵器与宝物'])}${artLine('衣甲佩饰')}${form(keys.slice(0,8))}${artLine('随行财货')}${form(['行囊与产业','银两与贯文','丹药','备用与寄存'])}`:
@@ -613,7 +624,7 @@
   }
   function stagePanel() {
     const e = currentEvent();
-    const related = JH.events.filter((x) => x.people.includes(draft.player.id));
+    const related = timeline().filter((x) => x.people.includes(draft.player.id));
     const samples = related.filter(
       (x, i) => !i || i === related.length - 1 || i % Math.ceil(related.length / 4) === 0,
     );
@@ -688,13 +699,13 @@
     if (!started) {
       content = `<div class="lf-landing"><div class="lf-welcome"><img src="art/bird.webp" alt=""><h2>以何身份入江湖？</h2>${draft.event ? button('events', eventLabel(currentEvent()), 'lf-event-link') : ''}
         <div class="lf-doors">${button('create', '<img class="lf-door-art" alt="" draggable="false" src="'+pic('traveler')+'"><b>自创人物</b><small>从你的名字写起</small>')}${button('pickPlayer', '<img class="lf-door-art" alt="" draggable="false" src="'+photo('0728')+'"><b>扮演群侠</b><small>接过一段熟悉的人生</small>')}${button('addCompanion','<img class="lf-door-art" alt="" draggable="false" src="'+photo('0615')+'"><b>创建同伴</b><small>相识、同行，或为敌手</small>')}</div>
-        ${draft.player.id || draft.key || draft.companions.length || Object.keys(draft.player.data).length ? button('resume', '续写 · ' + esc(displayName(draft.player)), 'lf-red') : ''}</div></div>`;
+        ${button('pickGuest','特殊嘉宾　·　光年与耶律雪','pickGuests')}${draft.player.id || draft.key || draft.companions.length || Object.keys(draft.player.data).length ? button('resume', '续写 · ' + esc(displayName(draft.player)), 'lf-red') : ''}</div></div>`;
     } else {
       const visible = editing < 0 ? tabs : tabs.slice(0, 6);
-      const actor=active(),art=['traveler','plum','river','dugu','weapon','guo','city'][tab], image=actor.id||actor.art?portrait(actor):pic(art);
+      const actor=active(),art=['traveler','plum','river','dugu','weapon','guo','city'][tab], image=portrait(actor);
       const verse=['落笔成名','眉间风雪','故园千里','剑心初照','仗剑远游','故人相逢','风起此间'][tab];
       const quick=['出生地','所属势力','主修心法','随手'].filter(k=>actor.data[k]);
-      content = `<div class="lf-layout" data-stage="${tab}"><div class="lf-painting"><span class="tgVerse"><i>${'壹贰叁肆伍陆柒'[tab]}</i>${verse}</span><img src="${image}" class="${actor.id||actor.art?'provided':''}" alt="人物绘卷"><div><small>${actor.id?'原著群侠':editing>=0?'江湖相识':'自创侠客'}　／　${currentEvent()?.id||''}</small><h2 id="inkName">${esc(displayName(actor))}</h2><section id="tgSummary">${quick.map(k=>button('tab:'+ (k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}</section></div></div><div class="lf-editor">
+      content = `<div class="lf-layout" data-stage="${tab}"><div class="lf-painting"><span class="tgVerse"><i>${'壹贰叁肆伍陆柒'[tab]}</i>${verse}</span><img src="${image}" class="${'provided'}" alt="人物绘卷"><div><small>${guest(actor.id)?'特殊嘉宾':actor.id?'原著群侠':editing>=0?'江湖相识':'自创侠客'}　／　${currentEvent()?.id||''}</small><h2 id="inkName">${esc(displayName(actor))}</h2><section id="tgSummary">${quick.map(k=>button('tab:'+ (k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}</section></div></div><div class="lf-editor">
         <div class="lf-tabs">${visible.map((label, i) => button('tab:' + i, '<small>0'+(i+1)+'</small>'+label, tab === i ? 'is-chosen' : '',tab===i?'aria-current="step"':'')).join('')}</div>
         <div class="lf-body">${tab === 6 ? stagePanel() : tab === 5 && editing < 0 ? network() : personalFields()}</div>
         <div class="lf-bottom"><small id="lf-ages" role="status"></small>${editing >= 0 ? button('finishNpc', '返回羁绊') : button('events', esc(currentEvent()?.id), 'lf-mobile')}${button('preview', '预览名帖', 'lf-mobile lf-red')}</div></div>${preview()}</div>`;
@@ -719,19 +730,19 @@
     return `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${[...new Set(arr.filter(Boolean))].map((v) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
   }
   let yearsByPerson;
-  function choose(mode, filter = '') {
+  function choose(mode, filter = '', special=false) {
     pickMode = mode;
     const events = mode === 'event';
-    const data = events ? JH.events : window.ROSTER;
+    const data = events ? timeline() : special?guests:window.ROSTER;
     if (!yearsByPerson) {
       yearsByPerson = new Map();
-      for (const e of JH.events)
+      for (const e of timeline())
         for (const id of e.people) {
           if (!yearsByPerson.has(id)) yearsByPerson.set(id, new Set());
           yearsByPerson.get(id).add(e.volume);
         }
     }
-    options = { query: '', book: '', volume: '', group: '', prefix: filter };
+    options = { guests:special, query: '', book: '', volume: '', group: '', prefix: filter };
     popup(
       events ? '选择开局节点' : mode === 'npc' ? '结识群侠' : '扮演群侠',
       `<div class="lf-filters">
@@ -744,14 +755,14 @@
       ${uniqueSelect(
         '全部时代',
         'lf-volume',
-        JH.events.map((x) => x.volume),
+        timeline().map((x) => x.volume),
       )}
       ${
         events
           ? uniqueSelect(
               '全部卷页',
               'lf-group',
-              JH.events.map((x) => x.page),
+              timeline().map((x) => x.page),
             )
           : uniqueSelect(
               '全部门派',
@@ -760,7 +771,7 @@
             )
       }
       ${filter ? button('resetRelated', `仅看${esc(person(filter).name)} ×`) : ''}</div>
-      <div class="lf-count"></div><div class="lf-results"></div>`,
+      <div class="pickBar">${events?'':button('normalCast','原著群侠',special?'':'is-chosen')+button('specialCast','特殊嘉宾',special?'is-chosen':'')}<div class="lf-count"></div></div><div class="lf-results"></div>`,
       'lf-full',
     );
     filterChoices();
@@ -768,7 +779,7 @@
   }
   function filterChoices() {
     const events = pickMode === 'event';
-    const data = events ? JH.events : window.ROSTER;
+    const data = events ? timeline() : characterList();
     const all = data.filter((x) => {
       if (options.book && options.book !== x.book) return false;
       if (
@@ -788,7 +799,7 @@
             JH.safe ? x.safeChapter : x.chapter,
             ...x.people.map((id) => person(id)?.name),
           ]
-        : [x.name, JH.profiles[x.id]?.school];
+        : [x.name,...(x.alias||[]), JH.profiles[x.id]?.school];
       return [x.id, x.book, ...names].join(' ').toLowerCase().includes(options.query.trim().toLowerCase());
     });
     one('.lf-count').textContent = `${all.length} / ${data.length}`;
@@ -816,7 +827,7 @@
             );
             return button(
               'hero:' + x.id,
-              `<img alt="" src="${photo(x.id, true)}" loading="lazy"><b>${esc(x.name)}</b><small>${used ? '已在名帖' : esc(x.book)}</small>`,
+              `<img alt="" src="${portrait(x,true)}" loading="lazy"><b>${esc(x.name)}</b><small>${used ? '已在名帖' : esc(x.book)}</small>`,
               'lf-thumb',
               used ? 'disabled' : '',
             );
@@ -920,7 +931,7 @@
       restart();
     };
     one('[data-life=apply]').onclick = () => {
-      p.art = canvas.toDataURL('image/jpeg', 0.91);
+      invalidate();p.art = canvas.toDataURL('image/jpeg', 0.91);
       sheet.close();
       render(true);
     };
@@ -944,12 +955,12 @@
       obj.locks = fields.filter((key) => item.locks?.includes(key));
       for (const k of fields) if (item.data[k]) obj.data[k] = word(item.data[k]);
       if (item.art) {
-        if (!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(word(item.art))) fail();
+        if (!artUrl(item.art)&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(word(item.art))) fail();
         obj.art = item.art;
       }
       return obj;
     }
-    if (!JH.events.some((e) => e.id === data.event) || !stageChoices.includes(data.stage)) fail();
+    if (!timeline().some((e) => e.id === data.event) || !stageChoices.includes(data.stage)) fail();
     const result = {
       ...fresh(),
       event: data.event,
@@ -1113,13 +1124,13 @@
   }
   function chooseHero(id) {
     const p = official(id);
-    if (pickMode === 'player') return begin(p, draft.event);
+    if (pickMode === 'player') return begin(p, guest(id)||draft.event?.startsWith('G-')?'':draft.event);
     if (pickMode === 'npc') {
       draft.companions.push(p);
       editing = draft.companions.length - 1;
       tab = 5;
     } else {
-      if (editing === -1) draft.player = p;
+      if (editing === -1){draft.player=p;if(guest(id)||draft.event?.startsWith('G-'))draft.event=initialEvent(id).id;}
       else {
         for (const k of fieldGroups[relation]) if (active().data[k]) p.data[k] = active().data[k];
         draft.companions[editing] = p;
@@ -1144,7 +1155,7 @@
   function nameConflicts() {
     const found = new Map();
     for (const p of participants()) {
-      const aliases = p.id ? JH.profiles[p.id]?.alias || [] : [];
+      const aliases = guest(p.id)?.alias || (p.id ? JH.profiles[p.id]?.alias || [] : []);
       for (const n of [
         p.data.姓名,
         person(p.id)?.name,
@@ -1162,7 +1173,7 @@
   }
   function input(e) {
     const t = e.target;
-    if (t.closest('.lf-filters')) {
+    if(t.id==='faceLink'){const u=artUrl(t.value);t.setCustomValidity(t.value&&!u?'请填写可公开访问的 HTTPS 图片直链':'');t.nextElementSibling.textContent=t.value&&!u?'链接格式不正确，暂用默认背影。':'链接将随开局名帖发送。';active().art=u;invalidate();sync();return}if (t.closest('.lf-filters')) {
       options[t.id.slice(3)] = t.value;
       filterChoices();
       return;
@@ -1218,7 +1229,7 @@
       return render();
     }
     if (op === 'create'&&!draft.player.id&&!draft.player.data.姓名&&Object.keys(draft.player.data).length){started=true;return render()}
-    if (op === 'create') return begin(blank(), draft.event);
+    if (op === 'create') return begin(blank(), draft.event?.startsWith('G-')?'':draft.event);
     if (op === 'resume') {
       started = true;
       return render();
@@ -1226,7 +1237,7 @@
     if (op === 'events') return choose('event');
     if (op === 'related') return choose('event', p.id);
     if (op === 'resetRelated') return choose('event');
-    if (op === 'pickPlayer') return choose('player');
+    if(op==='normalCast'||op==='specialCast')return choose(pickMode,'',op==='specialCast');if(op==='pickGuest')return choose('player','',true);if (op === 'pickPlayer') return choose('player');
     if (op === 'pickAgain') return choose('replace');
     if (op === 'pickNPC') return choose('npc');
     if (op === 'hero') return chooseHero(val);
@@ -1298,7 +1309,7 @@
       );
     if (op === 'upload') return selectFile('image/png,image/jpeg,image/webp', crop);
     if (op === 'removeImage') {
-      p.art = '';
+      invalidate();p.art = '';
       return render(true);
     }
     if (op === 'zoomOut') return zoom(-0.15);
@@ -1351,7 +1362,7 @@
       return render(true);
     }
     if (op === 'original' && p.change)
-      return ask('遵循原著', '恢复此人的原著身份、性格与经历，保留你填写的羁绊？', () => {
+      return ask('恢复角色设定', '恢复此人的身份、性格与经历，保留你填写的羁绊？', () => {
         const defaults = official(p.id);
         for (const k of fieldGroups[relation]) if (p.data[k]) defaults.data[k] = p.data[k];
         Object.assign(p, defaults);

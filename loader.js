@@ -60,7 +60,7 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
     host.style.setProperty('--p',73+Math.round(27*resolved.size/paths.size)+'%');status.textContent='调入笔墨　'+resolved.size+' / '+paths.size;
   }));
   const preferredAssets=mirrors.findIndex(h=>route===h);
-  const rewrite = text => text.replaceAll('guest/',route+'7cbd8603be2e3ce8f78c7ccfd24744d9dd25dbcf/').replace(/(["'(])((?:fonts|art|sound)\/[\w.-]*)/g,
+  const rewrite = text => text.replaceAll('player7/',route+'25d4703c07291ec7fd2078942ec2668c691d9507/').replaceAll('guest/',route+'7cbd8603be2e3ce8f78c7ccfd24744d9dd25dbcf/').replace(/(["'(])((?:fonts|art|sound)\/[\w.-]*)/g,
     (_, prefix, path) => prefix + (resolved.get(path) || assets(path)[preferredAssets]));
   const scriptTag = body => '<script>' + body.replace(/<\/script/gi, '<\\/script') + '</script>';
   let html = rewrite(page);
@@ -71,7 +71,7 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   }
   function attach(mirrors, portraits, gallery, library, artwork, baseArt) {
     window.jhArt=name=>{const path='art/'+name+'.webp';return mirrors[0]+(artwork[path]||baseArt)+'/'+path};
-    window.jhEditionVersion=6;
+    window.jhEditionVersion=7;
     window.jhMedia={gallery:mirrors.map(base=>base+gallery+'/'),library:mirrors.map(base=>base+library+'/')};
     window.jhPortrait = (id, small) => mirrors[0] + portraits[id] + '/portraits/' + (small ? 's' : '') + id + '.webp';
     const timers=new WeakMap(), failed=new Set();
