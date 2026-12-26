@@ -473,7 +473,7 @@ function roll() {
   play();
   frameReq = requestAnimationFrame(filmTick);
 }
-function project() {
+let beforeFilmTime=0;function project() {beforeFilmTime=music.currentTime;
   lastWind = wind;
   lastLand = land;
   $('#theatre').insertBefore(air, $('#captions'));
@@ -487,7 +487,7 @@ function project() {
   roll();
   pose();
 }
-function filmOff() {
+function filmOff() {music.currentTime=beforeFilmTime;
   land = lastLand;
   wind = lastWind;
   root.insertBefore(air, main);

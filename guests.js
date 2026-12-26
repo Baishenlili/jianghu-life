@@ -1,0 +1,10 @@
+(()=>{
+const dialog=document.querySelector('#specialGuests'),panel=document.querySelector('#songFloat'),label=panel.querySelector('button'),range=panel.querySelector('input'),song=document.querySelector('#music');
+function show(i){dialog.querySelectorAll('.guestLeaf').forEach((leaf,n)=>{leaf.hidden=n!==i;if(n===i){leaf.scrollTop=0;leaf.querySelector('article').scrollTop=0}});dialog.querySelectorAll('.guestNav [data-guest]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.guest===i)))}
+dialog.addEventListener('click',e=>{const btn=e.target.closest('[data-guest]');if(btn){show(+btn.dataset.guest);dialog.querySelector('[aria-pressed=true]').focus({preventScroll:true})}});
+window.showGuests=()=>{if(directory.open)directory.close();play();show(0);dialog.showModal()};
+function sync(){if(Number.isFinite(song.duration)&&song.duration>0)range.max=song.duration;if(!range.matches(':active'))range.value=song.currentTime;range.style.setProperty('--played',100*range.value/range.max+'%');label.setAttribute('aria-label',(song.paused?'播放':'暂停')+'天龙八部之宿敌，许嵩')}
+for(const name of ['loadedmetadata','durationchange','timeupdate','play','pause','seeked'])song.addEventListener(name,sync);sync();range.oninput=()=>{song.currentTime=Number(range.value);sync()};
+let start,moved=false;function place(x,y){panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,x))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-panel.offsetHeight,y))+'px';panel.style.bottom='auto'}
+label.onpointerdown=e=>{start=[e.clientX,e.clientY,panel.offsetLeft,panel.offsetTop];moved=false;label.setPointerCapture(e.pointerId)};label.onpointermove=e=>{if(!start||!label.hasPointerCapture(e.pointerId))return;let dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved)place(start[2]+dx,start[3]+dy)};label.onlostpointercapture=()=>start=null;label.onclick=e=>{if(!moved||!e.detail)toggleAudio();moved=false};window.addEventListener('resize',()=>{if(panel.style.left)place(panel.offsetLeft,panel.offsetTop)});
+})();

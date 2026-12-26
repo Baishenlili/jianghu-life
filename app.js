@@ -77,7 +77,7 @@ const tgViews=[
  ['traveler','写下姓名、师承和所求，选一处山河落脚。','名帖','自创或扮演']
 ];
 const tgMenu=$('#chapters');
-tgMenu.innerHTML='<section class="tgPan" aria-hidden="true"></section><div class="tgMenu"><div class="tgMenuHeading"><img alt="江湖一生" src="'+pic('title')+'"><i></i><span>分卷目录</span></div><div class="tgShelves">'+tgChapters.map(([cmd,title],i)=>button(cmd,`<small>0${i+1}</small><b>${title}</b><em>${tgViews[i][3]}</em>${svg('arrow')}`)).join('')+'</div><div class="quickrow">'+button('lookup',svg('search')+'搜索')+button('protect','防剧透 · 开','coverSwitch')+button('soundtrack',svg('audio')+'原声')+'</div></div>';
+tgMenu.innerHTML='<section class="tgPan" aria-hidden="true"></section><div class="tgMenu"><div class="tgMenuHeading"><img alt="江湖一生" src="'+pic('title')+'"><i></i><span>分卷目录</span></div><div class="tgShelves">'+tgChapters.map(([cmd,title],i)=>button(cmd,`<small>0${i+1}</small><b>${title}</b><em>${tgViews[i][3]}</em>${svg('arrow')}`)).join('')+'</div><div class="quickrow">'+button('lookup',svg('search')+'搜索')+button('protect','防剧透 · 开','coverSwitch')+button('guests','特殊嘉宾')+button('soundtrack',svg('audio')+'原声')+'</div></div>';
 const tgLinks=[...tgMenu.querySelectorAll('.tgShelves button')];let tgActive=-1,tgRequest=0;
 function tgSpread(i){
  if(i<0||i===tgActive)return;
@@ -138,7 +138,7 @@ function home() {
       '<div class="frontActions">' +
       button('intro', '纵览江湖', 'scarlet') +
       button('film', '<i>' + svg('play') + '</i>观看短片', 'watch') +
-      '</div></section><footer class="homeFoot"><div class="favorites">' +
+      '</div>'+button('guests','特殊嘉宾','guestEntry')+'</section><footer class="homeFoot"><div class="favorites">' +
       round('prev') +
       leads.map(([id], i) => medallion(id, 'feature', i === lead)).join('') +
       round('next') +
@@ -418,7 +418,7 @@ function shift(dir) {
 function act(cmd) {
   const [k, v] = cmd.split(':'),
     n = Number(v);
-  if (k === 'protect') return JH.toggle();
+  if(k==='guests')return window.showGuests();if (k === 'protect') return JH.toggle();
   if(k==='fold')return fold(n);if(k==='source')return openAtlas({clan:folioIds[clan],tab:n});if(k==='seat')return Ink.record('clan',JH.clans[folioIds[clan]]);
   if(k==='faceFull'){const pid=folioFace[folioIds[clan]];if(pid)return viewSheet(photo(pid),byId(pid).name)}
   if(k==='allclans') return Ink.findFolio(id=>{const ix=folioOrder.indexOf(id);folio=Math.floor(ix/5);clan=ix%5;factions()});
