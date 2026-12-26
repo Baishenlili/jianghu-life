@@ -722,26 +722,9 @@ dialog.life {
 .lf-thumb:hover img {
   border-color: var(--sun);
 }
-.lf-crop {
-  display: grid;
-  justify-items: center;
-  gap: 0.75em;
-  overflow: auto;
-}
-.lf-crop canvas {
-  display: block;
-  width: min(100%, 43vh);
-  max-width: 100%;
-  aspect-ratio: 3/4;
-  touch-action: none;
-  border: 1px solid #e6bd7e;
-  cursor: move;
-}
-.lf-crop label {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-}
+
+
+
 .lf-toast {
   position: absolute;
   z-index: 5;

@@ -236,15 +236,13 @@
 const guest=id=>guests.find(x=>x.id===id), starts=guests.map(g=>({id:'G-'+g.id,title:g.hook,safe:g.hook,volume:'特殊嘉宾',page:g.name,pages:'中秋',book:g.book,chapter:g.hook,safeChapter:g.hook,year:110,date:'江湖历110年8月15日 中秋',place:g.place,safePlace:g.place,people:[g.id],opening:g.opening}));
 const timeline=()=>[...starts,...JH.events];
 const characterList=()=>options.guests?guests:options.query?.trim()?[...guests,...window.ROSTER]:window.ROSTER;
-const artUrl=value=>{const s=String(value||'').trim();if(!/^https:[/][/][a-z0-9.-]+[.][a-z]{2,24}[/][a-z0-9._~%+:,=?&@/-]{1,900}$/i.test(s))return '';try{const u=new URL(s);return u.protocol==='https:'&&u.href.length<=940?u.href:''}catch{return ''}};
 const playerImage=(p,tiny)=>'player7/'+(p.data.性别?.includes('女')?'female':'male')+(tiny?'-face':'')+'.webp';
 function refreshPortrait(){const p=active();for(const el of book.querySelectorAll('.lf-portrait img,.lf-painting>img,.lf-seal img')){const actor=el.closest('.lf-seal')?draft.player:p;const url=portrait(actor,!!el.closest('.lf-seal'));if(el.getAttribute('src')!==url)el.src=url;}}
 
-book.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!active()||!artUrl(active().art)||im.src!==active().art)return;im.src=playerImage(active(),false);let msg=find('.faceLink small');if(msg)msg.textContent='直链未能载入。请检查图片地址或清空恢复默认。'},true);
 const currentEvent = () => timeline().find((x) => x.id === draft.event);
   const person = (id) => guest(id)||window.ROSTER.find((p) => p.id === id);
   const eventTitle = (e) => (JH.safe ? e.safe : e.title);
-  const blank = () => ({ id: '', data: {}, locks: [], art: '', change: false });
+  const blank = () => ({ id: '', data: {}, locks: [],  change: false });
   const fresh = () => ({
     player: blank(),
     companions: [],
@@ -267,7 +265,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
   const participants = () => [draft.player, ...draft.companions];
   const displayName = (p) => p.data.姓名 || person(p.id)?.name || (p === draft.player ? '无名客' : '新相识');
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const portrait = (p, tiny = false) => p.art || (guest(p.id)?'guest/'+p.id+'.webp':p.id ? photo(p.id, tiny) : playerImage(p,tiny));
+  const portrait = (p, tiny = false) => (guest(p.id)?'guest/'+p.id+'.webp':p.id ? photo(p.id, tiny) : playerImage(p,tiny));
   function toast(message) {
     const tip = (sheet.open ? sheet : book).querySelector('.lf-toast');
     if (!tip) return;
@@ -384,7 +382,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
         `地点　${JH.safe?e.safePlace:e.place}`,
         `切入　${draft.stage}`,
       );
-    if(e?.opening)lines.push(e.opening);if(!draft.player.id)lines.push('自创玩家立绘标识　'+(artUrl(draft.player.art)||(draft.player.data.性别?.includes('女')?'女':'男'))+'（只用于我的名帖和我言）');if (draft.opening) lines.push(`入场情形　${draft.opening}`);
+    if(e?.opening)lines.push(e.opening);if(!draft.player.id)lines.push('自创玩家立绘标识　'+((draft.player.data.性别?.includes('女')?'女':'男'))+'（只用于我的名帖和我言）');if (draft.opening) lines.push(`入场情形　${draft.opening}`);
     participants().forEach((p, index) => {
       const name = person(p.id)?.name;
       lines.push('', index === 0 ? '◆ 玩家人物' : `◆ NPC ${index}　${displayName(p)}`);
@@ -596,12 +594,12 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     const form = (list) => `<div class="lf-fields">${list.map(control).join('')}</div>`;
     const intro =
       tab === 0
-        ? `<div class="lf-portrait"><img alt="立绘" src="${portrait(p)}"><div>${p.id ? `<h3>${esc(person(p.id).name)} · ${esc(person(p.id).book)}</h3><p>${esc(person(p.id).trait)}</p>${button('pickAgain', '改选人物')} ${button('related', '相关节点')}` : `<h3>人物立绘</h3>${button('upload', p.art ? '替换立绘' : '上传立绘')}${p.art ? button('removeImage', '移除') : ''}<small>本地图片仅用于预览。聊天请填写图片直链。</small>`}</div></div>`
+        ? `<div class="lf-portrait"><img alt="立绘" src="${portrait(p)}"><div>${p.id ? `<h3>${esc(person(p.id).name)} · ${esc(person(p.id).book)}</h3><p>${esc(person(p.id).trait)}</p>${button('pickAgain', '改选人物')} ${button('related', '相关节点')}` : `<h3>人物立绘</h3><small>随性别切换男女背影。</small>`}</div></div>`
         : '';
     const mode = p.id
       ? `<div class="lf-mode">${button('original', guest(p.id)?'沿用设定':'遵循原著', p.change ? '' : 'is-chosen')}${button('change', '自定人生', p.change ? 'is-chosen' : '')}</div>`
       : '';
-    return `${intro}${!p.id&&tab===0&&editing<0?`<div class="faceLink"><label for="faceLink">聊天立绘 · HTTPS 图片直链</label><input id="faceLink" type="url" autocomplete="off" placeholder="留空按性别使用默认背影" value="${esc(artUrl(p.art))}"><small>请使用公开图片地址。链接将随开局名帖发送。</small></div>`:''}<div class="lf-row"><h3>${heading}</h3>${mode}${tab !== 5 && (!p.id || p.change) ? button('random', rollIcon + '随机生成', 'lf-random') : ''}</div>
+    return `${intro}<div class="lf-row"><h3>${heading}</h3>${mode}${tab !== 5 && (!p.id || p.change) ? button('random', rollIcon + '随机生成', 'lf-random') : ''}</div>
     ${p.id && tab === 0 ? `<p class="lf-hint">${esc(stageNote(p))}</p>` : ''}
     ${tab===0?`${form(['姓名','性别','实岁','生辰'])}${artLine('江湖来处')}${form(['出生地','所属势力','师承','身份与职业'])}<details class="lf-more"><summary>字号、籍贯与师门详情</summary>${form(keys.filter(k=>!['姓名','性别','实岁','生辰','出生地','所属势力','师承','身份与职业'].includes(k)))}</details>`:
       tab===3?martialFields(p,form):tab===4?`${form(['随手','背负','秘籍','兵器与宝物'])}${artLine('衣甲佩饰')}${form(keys.slice(0,8))}${artLine('随行财货')}${form(['行囊与产业','银两与贯文','丹药','备用与寄存'])}`:
@@ -857,85 +855,6 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     };
     fileInput.click();
   }
-  async function crop(file) {
-    const image = new Image();
-    const url = URL.createObjectURL(file);
-    try {
-      image.src = url;
-      await image.decode();
-    } catch {
-      throw Error('图片格式无法识别，请改用 JPG、PNG 或 WebP。');
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-    const p = active();
-    popup(
-      '裁切立绘',
-      `<div class="lf-crop"><canvas width="600" height="800" aria-label="拖动调整立绘"></canvas><label>缩放　<input type="range" aria-label="立绘缩放" min="1" max="4" value="1" step="0.01"></label>${button('apply', '确认裁切', 'lf-red')}</div>`,
-    );
-    const canvas = one('canvas'),
-      size = one('input');
-    const ctx = canvas.getContext('2d');
-    const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
-    let x = 0,
-      y = 0;
-    function draw() {
-      const w = image.width * scale * Number(size.value),
-        h = image.height * scale * Number(size.value);
-      const maxX = (w - canvas.width) / 2,
-        maxY = (h - canvas.height) / 2;
-      x = Math.min(maxX, Math.max(-maxX, x));
-      y = Math.min(maxY, Math.max(-maxY, y));
-      ctx.fillStyle = '#122126';
-      ctx.fillRect(0, 0, 600, 800);
-      ctx.drawImage(image, x - maxX, y - maxY, w, h);
-    }
-    draw();
-    size.oninput = draw;
-    const pointers = new Map();
-    let dx, dy, distance, factor;
-    const gap = () => {
-      const [a, b] = pointers.values();
-      return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY));
-    };
-    function restart() {
-      if (pointers.size === 1) {
-        const [p] = pointers.values();
-        dx = p.clientX;
-        dy = p.clientY;
-      }
-      if (pointers.size === 2) {
-        distance = gap();
-        factor = Number(size.value);
-      }
-    }
-    canvas.onpointerdown = (e) => {
-      canvas.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, e);
-      restart();
-    };
-    canvas.onpointermove = (e) => {
-      if (!pointers.has(e.pointerId)) return;
-      pointers.set(e.pointerId, e);
-      if (pointers.size === 2) size.value = String((factor * gap()) / distance);
-      else {
-        x += ((e.clientX - dx) * 600) / canvas.clientWidth;
-        y += ((e.clientY - dy) * 800) / canvas.clientHeight;
-        dx = e.clientX;
-        dy = e.clientY;
-      }
-      draw();
-    };
-    canvas.onlostpointercapture = (e) => {
-      pointers.delete(e.pointerId);
-      restart();
-    };
-    one('[data-life=apply]').onclick = () => {
-      invalidate();p.art = canvas.toDataURL('image/jpeg', 0.91);
-      sheet.close();
-      render(true);
-    };
-  }
   function validate(raw) {
     const fail = () => {
       throw Error('名帖格式不完整或人物冲突，当前内容已保留。');
@@ -954,10 +873,6 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
       obj.change = item.change === true;
       obj.locks = fields.filter((key) => item.locks?.includes(key));
       for (const k of fields) if (item.data[k]) obj.data[k] = word(item.data[k]);
-      if (item.art) {
-        if (!artUrl(item.art)&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(word(item.art))) fail();
-        obj.art = item.art;
-      }
       return obj;
     }
     if (!timeline().some((e) => e.id === data.event) || !stageChoices.includes(data.stage)) fail();
@@ -1173,7 +1088,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
   }
   function input(e) {
     const t = e.target;
-    if(t.id==='faceLink'){const u=artUrl(t.value);t.setCustomValidity(t.value&&!u?'请填写可公开访问的 HTTPS 图片直链':'');t.nextElementSibling.textContent=t.value&&!u?'链接格式不正确，暂用默认背影。':'链接将随开局名帖发送。';active().art=u;invalidate();sync();return}if (t.closest('.lf-filters')) {
+    if (t.closest('.lf-filters')) {
       options[t.id.slice(3)] = t.value;
       filterChoices();
       return;
@@ -1307,11 +1222,6 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
         '上次手稿',
         `<textarea aria-label="上次手稿" rows="15" readonly>${esc(previousCustom)}</textarea>`,
       );
-    if (op === 'upload') return selectFile('image/png,image/jpeg,image/webp', crop);
-    if (op === 'removeImage') {
-      invalidate();p.art = '';
-      return render(true);
-    }
     if (op === 'zoomOut') return zoom(-0.15);
     if (op === 'zoomIn') return zoom(0.15);
     if (op === 'center') return placeMap();

@@ -71,7 +71,7 @@ window.jianghuLoader = async function ({host, status, mirrors, read, data}) {
   }
   function attach(mirrors, portraits, gallery, library, artwork, baseArt) {
     window.jhArt=name=>{const path='art/'+name+'.webp';return mirrors[0]+(artwork[path]||baseArt)+'/'+path};
-    window.jhEditionVersion=7;
+    window.jhEditionVersion=8;
     window.jhMedia={gallery:mirrors.map(base=>base+gallery+'/'),library:mirrors.map(base=>base+library+'/')};
     window.jhPortrait = (id, small) => mirrors[0] + portraits[id] + '/portraits/' + (small ? 's' : '') + id + '.webp';
     const timers=new WeakMap(), failed=new Set();
