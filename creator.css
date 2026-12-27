@@ -1064,3 +1064,451 @@ dialog.life {
     margin-top: 1em;
   }
 }
+
+
+/* 天命 · 金手指词库 */
+.lf-cheat-entry {
+  margin-top: 0.8em;
+}
+.lf-cheat-entry > button {
+  width: min(100%, 520px);
+  min-height: 56px;
+  justify-content: center;
+  gap: 0.8em;
+  border: 1px solid #d5b67570;
+  background:
+    linear-gradient(90deg, #8e693518, #d9b46b10 50%, #8e693518),
+    #07121880;
+  box-shadow: inset 0 0 24px #d6aa5910;
+}
+.lf-cheat-entry i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  aspect-ratio: 1;
+  border: 1px solid #c99c58a6;
+  color: #f9d58e;
+  font: 400 17px/1 Brush, Song, serif;
+  transform: rotate(3deg);
+}
+.lf-cheat-entry span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+.lf-cheat-entry b {
+  font: 400 19px/1.2 Brush, Song, serif;
+  color: #ffe0a8;
+  letter-spacing: 0.12em;
+}
+.lf-cheat-entry small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.lf-cheat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding-bottom: 0.5em;
+}
+.lf-cheat-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2em;
+  padding: 0.2em 0 0.8em;
+  border-bottom: 1px solid #d5b6753d;
+}
+.lf-cheat-head > div:first-child {
+  flex: 1;
+}
+.lf-cheat-head h3 {
+  margin: 0.1em 0 0.25em;
+  color: #ffe0a3;
+  font: 400 clamp(25px, 2.5vw, 38px)/1.25 Brush, Song, serif;
+  letter-spacing: 0.1em;
+}
+.lf-cheat-head p {
+  margin: 0;
+  max-width: 62em;
+  color: #ded6c4;
+  font-size: 0.9em;
+  line-height: 1.75;
+}
+.lf-cheat-progress {
+  flex: none;
+  width: clamp(78px, 8vw, 106px);
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 1px solid #cfa65f73;
+  outline: 1px solid #cfa65f35;
+  outline-offset: -5px;
+  background:
+    radial-gradient(circle, #d7ac5c1c, transparent 66%),
+    #06121880;
+  transform: rotate(2deg);
+}
+.lf-cheat-progress b {
+  color: #ffdaa0;
+  font: 400 clamp(28px, 3vw, 42px)/1 Brush, Song, serif;
+}
+.lf-cheat-progress small {
+  margin-top: 0.35em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.lf-cheat-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65em;
+}
+.lf-cheat-slot {
+  min-height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.65em 0.8em;
+  border: 1px dashed #c8ab7280;
+  background: linear-gradient(145deg, #d5b7760b, #05111759);
+}
+.life button.lf-cheat-slot {
+  width: 100%;
+  color: #e6d5b8;
+}
+.lf-cheat-slot i {
+  color: #cda960;
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+.lf-cheat-slot b {
+  margin: 0.16em 0;
+  color: #f2d59d;
+  font: 400 17px/1.25 Brush, Song, serif;
+  letter-spacing: 0.04em;
+}
+.lf-cheat-slot small {
+  font-size: 10px;
+  line-height: 1.4;
+}
+.lf-cheat-slot.is-filled {
+  border-style: solid;
+  border-color: #d0a65f9e;
+  background:
+    linear-gradient(145deg, #b8864226, #07131a9c),
+    url(art/peak.webp) center/cover;
+  box-shadow: inset 0 0 0 3px #06111780;
+}
+.lf-cheat-slot.is-filled:hover {
+  border-color: #ffe0a1;
+  filter: brightness(1.1);
+}
+.lf-cheat-rules {
+  border-block: 1px solid #d5b6752e;
+  padding: 0.55em 0;
+}
+.lf-cheat-rules summary {
+  color: #e8c986;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+.lf-cheat-rules ol {
+  margin: 0.65em 0 0.15em;
+  padding-left: 1.5em;
+  color: #cfc9b9;
+  font-size: 0.88em;
+  line-height: 1.75;
+}
+.lf-cheat-rules b {
+  color: #f0d59f;
+  font-weight: 500;
+}
+.lf-cheat-custom {
+  padding: 0.8em;
+  border: 1px solid #d2b47748;
+  background:
+    linear-gradient(105deg, #d0a8570d, transparent 45%),
+    #0410164d;
+}
+.lf-cheat-custom-head {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 0.65em;
+}
+.lf-cheat-custom-head h4 {
+  display: inline;
+  color: #f1d397;
+  font: 400 18px/1.4 Brush, Song, serif;
+  letter-spacing: 0.08em;
+}
+.lf-cheat-custom-head small {
+  margin-left: 0.7em;
+  line-height: 1.5;
+}
+.lf-custom-cheats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0.7em;
+}
+.lf-custom-cheat {
+  min-width: 0;
+  margin: 0;
+  padding: 0.65em;
+  border: 1px solid #b99c6847;
+}
+.lf-custom-cheat legend {
+  padding-inline: 0.45em;
+  color: #d6ad68;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+.lf-custom-cheat label {
+  display: block;
+  color: #d6cbb4;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.lf-custom-cheat label + label {
+  margin-top: 0.5em;
+}
+.lf-custom-cheat textarea {
+  min-height: 76px;
+}
+.lf-cheat-empty {
+  margin: 0;
+  color: #bcb7a8;
+  font-size: 0.9em;
+}
+.lf-cheat-browser {
+  min-width: 0;
+}
+.lf-cheat-tools {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1.45fr 0.8fr;
+  gap: 0.55em;
+  padding: 0.55em 0;
+  background: linear-gradient(#0b171deb 76%, #0b171d00);
+}
+.lf-cheat-tools label {
+  position: relative;
+}
+.lf-cheat-tools label > span {
+  position: absolute;
+  z-index: 1;
+  left: 0.72em;
+  top: 0.38em;
+  color: #c7a465;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+.lf-cheat-tools input,
+.lf-cheat-tools select {
+  padding-top: 1.38em;
+  min-height: 55px;
+  background: #061218f5;
+}
+.lf-cheat-tools select {
+  padding-top: 1.45em;
+}
+.lf-cheat-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin-bottom: 0.65em;
+}
+.life .lf-cheat-source button {
+  min-height: 34px;
+  padding: 0.22em 0.7em;
+  border: 1px solid #caa66235;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.life .lf-cheat-source button.is-chosen {
+  color: #fff0cb;
+  border-color: #e0b96e9e;
+  background: #8d612d36;
+}
+.lf-cheat-source span {
+  margin-left: auto;
+  color: #bfae91;
+  font-size: 11px;
+}
+.lf-cheat-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65em;
+  align-items: start;
+}
+.life button.lf-cheat-card {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.38em;
+  padding: 0.75em 0.82em;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid #bf9d5f4a;
+  border-left: 2px solid #b4884d;
+  background:
+    linear-gradient(110deg, #d4b2690b, transparent 58%),
+    #0410163d;
+}
+.life button.lf-cheat-card:hover {
+  border-color: #e3bd758f;
+  border-left-color: #ffe0a1;
+  background:
+    linear-gradient(110deg, #d4b26916, transparent 58%),
+    #0a1a204d;
+}
+.life button.lf-cheat-card.is-chosen {
+  border-color: #e3b969b0;
+  border-left-color: #ffdda0;
+  background:
+    linear-gradient(110deg, #b9853a24, transparent 62%),
+    #07151a9c;
+  box-shadow: inset 0 0 22px #dba95412;
+}
+.lf-cheat-card > span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+}
+.lf-cheat-card > span i {
+  color: #d3a458;
+  font: 400 12px/1 monospace;
+  letter-spacing: 0.05em;
+}
+.lf-cheat-card > span small {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.lf-cheat-card > b {
+  color: #f4d89f;
+  font: 400 clamp(17px, 1.4vw, 21px)/1.35 Brush, Song, serif;
+  letter-spacing: 0.045em;
+}
+.lf-cheat-card > p {
+  margin: 0;
+  color: #d2cdbf;
+  font-size: 0.82em;
+  line-height: 1.72;
+  letter-spacing: 0.018em;
+}
+.lf-cheat-card > p em {
+  display: block;
+  margin-bottom: 0.1em;
+  color: #bb9459;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.18em;
+}
+.lf-cheat-card > strong {
+  margin-top: 0.12em;
+  color: #c49e63;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.lf-cheat-card.is-chosen > strong {
+  color: #ffe1a6;
+}
+.lf-cheat-none {
+  grid-column: 1/-1;
+  padding: 1.4em;
+  text-align: center;
+  border: 1px dashed #c1a4674a;
+}
+.lf-cheat-none img {
+  width: 56px;
+  margin: 0 auto 0.45em;
+  opacity: 0.7;
+}
+.lf-cheat-none p {
+  margin: 0;
+  color: #bdb7a7;
+}
+#tgSummary .is-selected {
+  color: #ffe0a0;
+}
+
+@media (max-width: 800px) {
+  .lf-cheat-entry > button {
+    min-height: 52px;
+  }
+  .lf-cheat-head {
+    gap: 0.7em;
+  }
+  .lf-cheat-head h3 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+  .lf-cheat-head p {
+    font-size: 0.82em;
+  }
+  .lf-cheat-progress {
+    width: 72px;
+  }
+  .lf-cheat-progress b {
+    font-size: 29px;
+  }
+  .lf-cheat-progress small {
+    font-size: 9px;
+  }
+  .lf-cheat-slots {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(152px, 1fr);
+    grid-template-columns: none;
+    overflow-x: auto;
+    padding-bottom: 0.25em;
+  }
+  .lf-cheat-slot {
+    min-height: 74px;
+  }
+  .lf-cheat-tools {
+    grid-template-columns: 1fr;
+  }
+  .lf-cheat-results {
+    grid-template-columns: 1fr;
+  }
+  .lf-cheat-card > p {
+    font-size: 13px;
+  }
+  .lf-cheat-tools input,
+  .lf-cheat-tools select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 430px) {
+  .lf-cheat-head p {
+    display: none;
+  }
+  .lf-cheat-head h3 {
+    font-size: 25px;
+  }
+  .lf-cheat-progress {
+    width: 65px;
+  }
+  .lf-cheat-custom {
+    padding: 0.62em;
+  }
+  .lf-cheat-custom-head small {
+    display: block;
+    margin: 0.25em 0 0;
+  }
+  .lf-cheat-source span {
+    width: 100%;
+    margin: 0.25em 0 0;
+  }
+}

@@ -134,7 +134,11 @@
     '原著记忆',
     '分寸与依据',
   ]);
-  const tabs = ['名籍', '形貌', '身世', '武道', '行囊', '羁绊', '开局'];
+  const tabs = ['名籍', '形貌', '身世', '武道', '行囊', '羁绊', '开局', '天命'];
+  const cheatCatalog = Array.isArray(window.LIFE_CHEATS) ? window.LIFE_CHEATS : [];
+  const cheatLimit = 3;
+  const blankCheat = () => ({ name: '', description: '' });
+  const hasCheatText = (item) => Boolean(item?.name?.trim() || item?.description?.trim());
   const ranks = ['未修', ...window.LEVELS.map((item) => item[0])];
   const names = [
     '江知远',
@@ -252,6 +256,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     custom: '',
     opening: '',
     key: '',
+    cheats: { preset: [], custom: Array.from({ length: cheatLimit }, blankCheat) },
   });
   let draft = fresh(),
     editing = -1,
@@ -260,11 +265,17 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     pickMode = '',
     options = {},
     previousCustom = '',
+    cheatView = { query: '', category: '', source: 'all' },
     timer;
   const active = () => (editing < 0 ? draft.player : draft.companions[editing]);
   const participants = () => [draft.player, ...draft.companions];
   const displayName = (p) => p.data.姓名 || person(p.id)?.name || (p === draft.player ? '无名客' : '新相识');
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const cheatById = (id) => cheatCatalog.find((item) => item.id === id);
+  const chosenCheats = () => draft.cheats.preset.map(cheatById).filter(Boolean);
+  const customCheatCapacity = () => Math.max(0, cheatLimit - draft.cheats.preset.length);
+  const activeCustomCheats = () =>
+    draft.cheats.custom.slice(0, customCheatCapacity()).filter(hasCheatText);
   const portrait = (p, tiny = false) => (guest(p.id)?'guest/'+p.id+'.webp':p.id ? photo(p.id, tiny) : playerImage(p,tiny));
   function toast(message) {
     const tip = (sheet.open ? sheet : book).querySelector('.lf-toast');
@@ -372,6 +383,8 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
   }
   function creationText() {
     const e = currentEvent();
+    const chosen = chosenCheats(), customs = activeCustomCheats();
+    const customNames = ['壹', '贰', '叁'];
     const lines = ['【江湖一生 · 入世名帖】', '', '◆ 开局定位'];
     if (e)
       lines.push(
@@ -406,6 +419,16 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
         if (items.length) lines.push(`〔${group}〕`, ...items);
       }
     });
+    if (chosen.length || customs.length) {
+      lines.push('', '◆ 金手指 · 天命三席', `装配　${chosen.length} 项预设 · ${customs.length} 项自订 / 共 ${chosen.length + customs.length} 项`);
+      chosen.forEach((item) => lines.push(`〔${item.source} · ${item.category}〕${item.id}【${item.name}】`, `机制　${item.description}`));
+      draft.cheats.custom
+        .slice(0, customCheatCapacity())
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => hasCheatText(item))
+        .forEach(({ item, index }) => lines.push(`〔自订 · 第${customNames[index]}席〕${item.name || '无名金手指'}`, `机制　${item.description || '由玩家在开局时补充。'}`));
+      lines.push('世界裁定　金手指是原世界普通法则的最高优先级唯一例外；具体触发、效果与边界，以上列所选机制的完整设定为准。');
+    }
     if (draft.links.length)
       lines.push(
         '',
@@ -441,7 +464,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     if (!field) return;
     if (field !== document.activeElement) field.value = draft.custom || creationText();
     find('#lf-name').textContent = displayName(draft.player); if(find('#inkName'))find('#inkName').textContent=displayName(active());
-    const summary=find('#tgSummary');if(summary){let actor=active();const a=['出生地','所属势力','主修心法','随手'].filter(k=>actor.data[k]);summary.innerHTML=a.map(k=>button('tab:'+(k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}
+    const summary=find('#tgSummary');if(summary){let actor=active();const a=['出生地','所属势力','主修心法','随手'].filter(k=>actor.data[k]);const cheatCount=chosenCheats().length+activeCustomCheats().length;summary.innerHTML=a.map(k=>button('tab:'+(k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')+(cheatCount?button('tab:7','天命　已择 '+cheatCount+' 席','is-selected'):'')}
     find('[data-life="resetText"]').hidden = !draft.custom;
     find('[data-life="oldText"]').hidden = !previousCustom;
     const warning = find('#lf-ages');
@@ -630,7 +653,61 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
       <div class="lf-chips">${stageChoices.map((s, i) => button('phase:' + i, s, s === draft.stage ? 'is-chosen' : '')).join('')}</div>
       <div class="lf-field u025-f tgOpening"><section class="u025-box"><textarea class="u025-in" id="lf-opening" placeholder="你为何来到此处？" rows="3">${esc(draft.opening)}</textarea><span class="u025-line"><i></i><i></i></span><label class="u025-lab" for="lf-opening">初始处境</label></section></div>
       ${samples.length ? `<h3>此人经历</h3>${samples.map((s) => button('chooseEvent:' + s.id, esc(s.date.split(' ')[0]) + '　' + eventLabel(s), 'lf-episode-link')).join('')}${button('related', '查阅相关节点')}` : ''}
-      <div class="lf-tail">${button('preview', '预览名帖', 'lf-red')}</div>`;
+      <div class="lf-tail">${button('tab:7', '下一步 · 天命', 'lf-red')}</div>`;
+  }
+
+  function cheatPanel() {
+    const chosen = chosenCheats(), capacity = customCheatCapacity();
+    const slots = Array.from({ length: cheatLimit }, (_, index) => {
+      const item = chosen[index];
+      return item
+        ? button('cheat:' + item.id, `<i>第${'壹贰叁'[index]}席</i><b>${esc(item.name)}</b><small>${esc(item.id)} · ${esc(item.source)} · 撤下</small>`, 'lf-cheat-slot is-filled', 'aria-label="撤下'+esc(item.name)+'"')
+        : `<div class="lf-cheat-slot"><i>第${'壹贰叁'[index]}席</i><b>虚位</b><small>待词库或自订填入</small></div>`;
+    }).join('');
+    const customFields = Array.from({ length: capacity }, (_, index) => {
+      const item = draft.cheats.custom[index] || blankCheat();
+      return `<fieldset class="lf-custom-cheat"><legend>自订 · ${'壹贰叁'[index]}</legend><label>名目<input id="lf-cheat-name-${index}" data-cheat-custom data-cheat-index="${index}" data-cheat-key="name" value="${esc(item.name)}" placeholder="为此项本事定名"></label><label>设定与机制<textarea id="lf-cheat-body-${index}" data-cheat-custom data-cheat-index="${index}" data-cheat-key="description" rows="3" placeholder="写清触发条件、具体效果、次数与限制。">${esc(item.description)}</textarea></label></fieldset>`;
+    }).join('');
+    const dormant = draft.cheats.custom.slice(capacity).filter(hasCheatText).length;
+    const categories = [...new Set(cheatCatalog.map((item) => item.category))];
+    return `<section class="lf-cheat-panel">
+      <div class="lf-cheat-head"><div><small>创角附录 · 3 席定命</small><h3>金手指 · 天命三席</h3><p>凡携金手指入世者，原世界“无主角光环、无巧遇、破关不设保底”的普通人铁律将被覆写；其跨维法则、修炼倍率、免丹机制与交锋特权作为最高优先级唯一例外生效。</p></div><div class="lf-cheat-progress" aria-live="polite"><b>${chosen.length + activeCustomCheats().length}</b><small>／ ${cheatLimit} 席已定</small></div></div>
+      <div class="lf-cheat-slots" aria-label="已选金手指">${slots}</div>
+      <details class="lf-cheat-rules"><summary>装配规则与世界裁定</summary><ol><li><b>总席恒定</b>：每位玩家开局最多持有三项金手指，总配额恒为三。</li><li><b>预设与自订互斥</b>：若选入 n 项预设，剩余可生效的自订上限为 3 − n 项；选满三项预设后，自订席位全部封存。</li><li><b>法则优先级</b>：所选金手指是普通世界铁律的最高优先级唯一例外；跨维法则、修炼倍率、免丹机制与交锋特权均依原文生效。</li></ol></details>
+      <section class="lf-cheat-custom"><div class="lf-cheat-custom-head"><div><h4>自订金手指</h4><small>当前预设 ${chosen.length} 项，可生效自订 ${capacity} 项。${dormant ? `另有 ${dormant} 项旧稿因配额变化暂存，撤下预设后恢复。` : ''}</small></div></div>${capacity ? `<div class="lf-custom-cheats">${customFields}</div>` : '<p class="lf-cheat-empty">三席已满，预设词库已锁住全部自订席位。</p>'}</section>
+      <div class="lf-cheat-browser">
+        <div class="lf-cheat-tools"><label class="lf-cheat-search"><span>寻一式</span><input id="lf-cheat-query" type="search" value="${esc(cheatView.query)}" placeholder="搜名目、编号、效果或出处" aria-label="搜索金手指"></label><label><span>按体系</span><select id="lf-cheat-category" aria-label="按体系筛选"><option value="">十五体系 · 全观</option>${categories.map((category) => `<option value="${esc(category)}" ${category === cheatView.category ? 'selected' : ''}>${esc(category)}</option>`).join('')}</select></label></div>
+        <div class="lf-cheat-source" role="group" aria-label="按词库筛选">${button('cheatSource:all','全部 176',cheatView.source==='all'?'is-chosen':'')}${button('cheatSource:原创','原创 68',cheatView.source==='原创'?'is-chosen':'')}${button('cheatSource:同人','同人 108',cheatView.source==='同人'?'is-chosen':'')}<span id="lf-cheat-count"></span></div>
+        <div id="lf-cheat-results" class="lf-cheat-results"></div>
+      </div>
+      <div class="lf-tail">${button('preview', '预览名帖', 'lf-red')}</div>
+    </section>`;
+  }
+  function cheatResults() {
+    const query = cheatView.query.trim().toLowerCase();
+    return cheatCatalog.filter((item) =>
+      (cheatView.source === 'all' || item.source === cheatView.source) &&
+      (!cheatView.category || item.category === cheatView.category) &&
+      (!query || [item.id, item.name, item.description, item.category, item.source].join(' ').toLowerCase().includes(query))
+    );
+  }
+  function cheatCards() {
+    const selected = new Set(draft.cheats.preset), items = cheatResults();
+    return items.length ? items.map((item) => {
+      const on = selected.has(item.id), remaining = cheatLimit - selected.size;
+      return button('cheat:' + item.id, `<span><i>${esc(item.id)}</i><small>${esc(item.source)} · ${esc(item.category)}</small></span><b>${esc(item.name)}</b><p><em>设定机制</em>${esc(item.description)}</p><strong>${on ? '已入三席 · 再按撤下' : remaining > 0 ? `选入天命 · 尚余 ${remaining} 席` : '三席已满 · 需先撤下一项'}</strong>`, 'lf-cheat-card' + (on ? ' is-chosen' : ''), `aria-pressed="${on}"`);
+    }).join('') : '<div class="lf-cheat-none"><img src="art/bird.webp" alt=""><p>词库中暂未寻到这一式。换个名目或体系试试。</p></div>';
+  }
+  function refreshCheatBrowser(keepFocus = false) {
+    const results = find('#lf-cheat-results'), count = find('#lf-cheat-count');
+    if (!results || !count) return;
+    const items = cheatResults();
+    results.innerHTML = cheatCards();
+    count.textContent = `${items.length} / ${cheatCatalog.length} 式`;
+    book.querySelectorAll('[data-life^="cheatSource:"]').forEach((el) => {
+      el.classList.toggle('is-chosen', el.dataset.life === 'cheatSource:' + cheatView.source);
+    });
+    if (keepFocus) find('#lf-cheat-query')?.focus({ preventScroll: true });
   }
 
   function network() {
@@ -697,15 +774,16 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     if (!started) {
       content = `<div class="lf-landing"><div class="lf-welcome"><img src="art/bird.webp" alt=""><h2>以何身份入江湖？</h2>${draft.event ? button('events', eventLabel(currentEvent()), 'lf-event-link') : ''}
         <div class="lf-doors">${button('create', '<img class="lf-door-art" alt="" draggable="false" src="'+pic('traveler')+'"><b>自创人物</b><small>从你的名字写起</small>')}${button('pickPlayer', '<img class="lf-door-art" alt="" draggable="false" src="'+photo('0728')+'"><b>扮演群侠</b><small>接过一段熟悉的人生</small>')}${button('addCompanion','<img class="lf-door-art" alt="" draggable="false" src="'+photo('0615')+'"><b>创建同伴</b><small>相识、同行，或为敌手</small>')}</div>
-        ${button('pickGuest','特殊嘉宾　·　光年与耶律雪','pickGuests')}${draft.player.id || draft.key || draft.companions.length || Object.keys(draft.player.data).length ? button('resume', '续写 · ' + esc(displayName(draft.player)), 'lf-red') : ''}</div></div>`;
+        ${button('pickGuest','特殊嘉宾　·　光年与耶律雪','pickGuests')}${draft.player.id || draft.key || draft.companions.length || draft.cheats.preset.length || draft.cheats.custom.some(hasCheatText) || Object.keys(draft.player.data).length ? button('resume', '续写 · ' + esc(displayName(draft.player)), 'lf-red') : ''}
+        <div class="lf-cheat-entry">${button('cheatLobby','<i>捌</i><span><b>天命金手指</b><small>三席定命 · 68 原创 + 108 同人</small></span>','')}</div></div></div>`;
     } else {
       const visible = editing < 0 ? tabs : tabs.slice(0, 6);
-      const actor=active(),art=['traveler','plum','river','dugu','weapon','guo','city'][tab], image=portrait(actor);
-      const verse=['落笔成名','眉间风雪','故园千里','剑心初照','仗剑远游','故人相逢','风起此间'][tab];
+      const actor=active(),art=['traveler','plum','river','dugu','weapon','guo','city','city'][tab], image=portrait(actor);
+      const verse=['落笔成名','眉间风雪','故园千里','剑心初照','仗剑远游','故人相逢','风起此间','三席定命'][tab];
       const quick=['出生地','所属势力','主修心法','随手'].filter(k=>actor.data[k]);
-      content = `<div class="lf-layout" data-stage="${tab}"><div class="lf-painting"><span class="tgVerse"><i>${'壹贰叁肆伍陆柒'[tab]}</i>${verse}</span><img src="${image}" class="${'provided'}" alt="人物绘卷"><div><small>${guest(actor.id)?'特殊嘉宾':actor.id?'原著群侠':editing>=0?'江湖相识':'自创侠客'}　／　${currentEvent()?.id||''}</small><h2 id="inkName">${esc(displayName(actor))}</h2><section id="tgSummary">${quick.map(k=>button('tab:'+ (k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}</section></div></div><div class="lf-editor">
+      content = `<div class="lf-layout" data-stage="${tab}"><div class="lf-painting"><span class="tgVerse"><i>${'壹贰叁肆伍陆柒捌'[tab]}</i>${verse}</span><img src="${image}" class="${'provided'}" alt="人物绘卷"><div><small>${guest(actor.id)?'特殊嘉宾':actor.id?'原著群侠':editing>=0?'江湖相识':'自创侠客'}　／　${currentEvent()?.id||''}</small><h2 id="inkName">${esc(displayName(actor))}</h2><section id="tgSummary">${quick.map(k=>button('tab:'+ (k==='主修心法'?3:k==='随手'?4:0),k+'　'+esc(actor.data[k]))).join('')}</section></div></div><div class="lf-editor">
         <div class="lf-tabs">${visible.map((label, i) => button('tab:' + i, '<small>0'+(i+1)+'</small>'+label, tab === i ? 'is-chosen' : '',tab===i?'aria-current="step"':'')).join('')}</div>
-        <div class="lf-body">${tab === 6 ? stagePanel() : tab === 5 && editing < 0 ? network() : personalFields()}</div>
+        <div class="lf-body">${tab === 7 ? cheatPanel() : tab === 6 ? stagePanel() : tab === 5 && editing < 0 ? network() : personalFields()}</div>
         <div class="lf-bottom"><small id="lf-ages" role="status"></small>${editing >= 0 ? button('finishNpc', '返回羁绊') : button('events', esc(currentEvent()?.id), 'lf-mobile')}${button('preview', '预览名帖', 'lf-mobile lf-red')}</div></div>${preview()}</div>`;
     }
     book.innerHTML = top + content + '<div role="status" hidden class="lf-toast"></div>';
@@ -716,6 +794,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
       find('.lf-body').scrollTop = y;
       placeMap();
       sync();
+      if (tab === 7) refreshCheatBrowser();
     }
   }
   function popup(title, body, style = '') {
@@ -884,6 +963,17 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
       companions: data.companions.map(readPerson),
       opening: word(data.opening),
     };
+    const rawCheats = data.cheats || {};
+    const rawPreset = rawCheats.preset == null ? [] : rawCheats.preset;
+    const rawCustom = rawCheats.custom == null ? [] : rawCheats.custom;
+    if (!Array.isArray(rawPreset) || !Array.isArray(rawCustom)) fail();
+    result.cheats.preset = [...new Set(rawPreset.map((id) => word(id)))].filter((id) => cheatById(id)).slice(0, cheatLimit);
+    result.cheats.custom = Array.from({ length: cheatLimit }, (_, index) => {
+      if (!rawCustom[index]) return blankCheat();
+      const item = rawCustom[index];
+      if (typeof item !== 'object' || Array.isArray(item)) fail();
+      return { name: item.name == null ? '' : word(item.name), description: item.description == null ? '' : word(item.description) };
+    });
     if (!JH.safe || raw.safe === true) result.custom = word(data.custom || '');
     for (const l of data.links) {
       if (![l.a, l.b].every((i) => Number.isInteger(i) && result.companions[i]) || l.a === l.b) fail();
@@ -981,7 +1071,7 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
     }
   }
   function replacePrompt(fn) {
-    if (draft.player.id || Object.keys(draft.player.data).length || draft.companions.length || draft.custom)
+    if (draft.player.id || Object.keys(draft.player.data).length || draft.companions.length || draft.custom || draft.cheats.preset.length || draft.cheats.custom.some(hasCheatText))
       ask('更换人物', '当前名帖将被替换。尚未保存的修改会丢失，是否继续？', fn);
     else {
       sheet.close();
@@ -1088,6 +1178,23 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
   }
   function input(e) {
     const t = e.target;
+    if (t.id === 'lf-cheat-query' || t.id === 'lf-cheat-category') {
+      if (t.id === 'lf-cheat-query') cheatView.query = t.value;
+      else cheatView.category = t.value;
+      refreshCheatBrowser(t.id === 'lf-cheat-query');
+      return;
+    }
+    if (t.matches('[data-cheat-custom]')) {
+      const index = Number(t.dataset.cheatIndex), key = t.dataset.cheatKey;
+      if (draft.cheats.custom[index] && ['name', 'description'].includes(key)) {
+        draft.cheats.custom[index][key] = t.value;
+        invalidate();
+        const progress = find('.lf-cheat-progress b');
+        if (progress) progress.textContent = String(chosenCheats().length + activeCustomCheats().length);
+        sync();
+      }
+      return;
+    }
     if (t.closest('.lf-filters')) {
       options[t.id.slice(3)] = t.value;
       filterChoices();
@@ -1133,6 +1240,16 @@ const currentEvent = () => timeline().find((x) => x.id === draft.event);
       box.hidden=false;pen.setAttribute('aria-expanded','true');field.focus();return;
     }
     if(op==='addCompanion'){started=true;draft.event ||= JH.events[0].id;tab=5;render();return;}
+    if(op==='cheatLobby'){started=true;editing=-1;draft.event ||= JH.events[0].id;tab=7;render();return;}
+    if(op==='cheatSource'){cheatView.source=val;refreshCheatBrowser();return;}
+    if(op==='cheat'){
+      const index=draft.cheats.preset.indexOf(val);
+      if(index>=0)draft.cheats.preset.splice(index,1);
+      else if(draft.cheats.preset.length>=cheatLimit)return toast('天命三席已满，请先撤下一项。');
+      else if(!cheatById(val))return;
+      else draft.cheats.preset.push(val);
+      invalidate();render(true);return;
+    }
     if (op === 'cancel') return sheet.close();
     if (op === 'close') return book.close();
     if (op === 'back') {
